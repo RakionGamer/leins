@@ -118,6 +118,27 @@ export default function Home() {
       return () => controller.abort();
    }, [entityId, ready]);
 
+   // Gráfico diario real (memoizado ANTES de cualquier return condicional para cumplir reglas de Hooks)
+   const dailyItems = useMemo(
+      () => (Array.isArray(summary?.daily) ? summary.daily : []),
+      [summary?.daily]
+   );
+
+   // Día activo actual para el tooltip: el día hovered, o el día con mayor movimiento, o el primero
+   const defaultActiveDay = useMemo(() => {
+      if (!dailyItems.length) return 1;
+      let highestDay = dailyItems[0]?.day || 1;
+      let highestVal = 0;
+      dailyItems.forEach((d) => {
+         const sum = Number(d.sales || 0) + Number(d.purchases || 0);
+         if (sum > highestVal) {
+            highestVal = sum;
+            highestDay = d.day;
+         }
+      });
+      return highestDay;
+   }, [dailyItems]);
+
    if (loadingEntity || !ready) {
       return <EntityRequiredNotice />;
    }
@@ -189,27 +210,10 @@ export default function Home() {
    const salesComposition = Array.isArray(summary?.composition?.sales) ? summary.composition.sales : [];
    const purchasesComposition = Array.isArray(summary?.composition?.purchases) ? summary.composition.purchases : [];
 
-   // Gráfico diario real
-   const dailyItems = Array.isArray(summary?.daily) ? summary.daily : [];
    const maxBarValue = Math.max(
       1,
       ...dailyItems.map((d) => Math.max(Number(d.sales || 0), Number(d.purchases || 0)))
    );
-
-   // Día activo actual para el tooltip: el día hovered, o el día con mayor movimiento, o el primero
-   const defaultActiveDay = useMemo(() => {
-      if (!dailyItems.length) return 1;
-      let highestDay = dailyItems[0]?.day || 1;
-      let highestVal = 0;
-      dailyItems.forEach((d) => {
-         const sum = Number(d.sales || 0) + Number(d.purchases || 0);
-         if (sum > highestVal) {
-            highestVal = sum;
-            highestDay = d.day;
-         }
-      });
-      return highestDay;
-   }, [dailyItems]);
 
    const activeTooltipDay = hoveredDay !== null ? hoveredDay : defaultActiveDay;
    const currentActiveItem = dailyItems.find((d) => d.day === activeTooltipDay) || dailyItems[0] || { day: 1, sales: 0, purchases: 0 };
