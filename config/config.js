@@ -22,6 +22,13 @@ const config = {
    emissoApiKey: process.env.EMISSO_API_KEY || '',
    emissoWebhookSecret: process.env.EMISSO_WEBHOOK_SECRET || process.env.EMISSO_WEBHOOK_URL || '',
    emissoWebhookToleranceSeconds: parseInt(process.env.EMISSO_WEBHOOK_TOLERANCE_SECONDS || '300', 10),
+   smtpHost: process.env.SMTP_HOST || '',
+   smtpPort: parseInt(process.env.SMTP_PORT || '465', 10),
+   smtpSecure: String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true',
+   smtpUser: process.env.SMTP_USER || '',
+   smtpPass: process.env.SMTP_PASS || '',
+   smtpFrom: process.env.SMTP_FROM || process.env.SMTP_USER || '',
+   frontendUrl: process.env.FRONTEND_URL || 'https://app.leinsadvisor.cl',
 };
 
 module.exports = {

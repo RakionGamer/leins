@@ -9,12 +9,9 @@ const { formatToSantiago } = require('./../utils/helpers/dateHelper');
 const { logInfo, logError } = require('../utils/logger');
 const speakeasy = require('speakeasy');
 const QRCode = require('qrcode');
+const MailService = require('./mail.service');
 
-const sendEmailMock = async (email, link) => {
-   console.log(`[EMAIL SERVICE] enviando correo a ${email}`);
-   console.log(`[EMAIL SERVICE] link de recuperacion: ${link}`);
-   return true;
-};
+const mailService = new MailService();
 
 class AuthService {
 
@@ -681,24 +678,34 @@ class AuthService {
    // ==========================================
 
    async sendRecoveryLink(email) {
-      const user = await models.SuperAdmin.findOne({ where: { email } });
+      let user = await models.SuperAdmin.findOne({ where: { email } });
+      let role = 'super_admin';
+
+      if (!user) {
+         user = await models.User.findOne({ where: { email } });
+         role = 'user';
+      }
 
       if (!user) {
          return { message: 'Correo de recuperación enviado' };
       }
 
       const secret = config.jwtAccessSecret + user.password_hash;
-      const payload = { sub: user.id, type: 'recovery' };
+      const payload = { sub: user.id, type: 'recovery', role };
       const token = jwt.sign(payload, secret, { expiresIn: '15m' });
 
-      const link = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/auth/reset-password?token=${token}&id=${user.id}`;
-      await sendEmailMock(email, link);
+      const link = `${config.frontendUrl}/auth/reset-password?token=${token}&id=${user.id}`;
+      await mailService.sendRecoveryEmail(email, link);
 
       return { message: 'Correo de recuperación enviado' };
    }
 
    async changePasswordByRecovery(userId, token, newPassword) {
-      const user = await models.SuperAdmin.findByPk(userId);
+      const decoded = jwt.decode(token);
+      const role = decoded?.role === 'user' ? 'user' : 'super_admin';
+      const Model = role === 'user' ? models.User : models.SuperAdmin;
+
+      const user = await Model.findByPk(userId);
       if (!user) throw boom.unauthorized('Link inválido o expirado');
 
       try {
