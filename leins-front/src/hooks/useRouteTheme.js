@@ -1,18 +1,14 @@
-// src/hooks/useRouteTheme.js
-// comentarios en minusculas y sin acentos
-import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from './useTheme';
+import { routesConfig } from '../app/routes.config';
 
-/**
- * aplica el tema segun la ruta:
- * - login: 'system'
- * - resto: 'user'
- * si tu useTheme tiene otra firma, ajusta la linea que llama useTheme(...)
- */
+const publicPaths = new Set(
+   routesConfig.filter((r) => r.public).map((r) => r.path)
+);
+
 export default function useRouteTheme() {
-  const { pathname } = useLocation();
-  const isPublic = publicPaths.has(pathname);
+   const { pathname } = useLocation();
+   const isPublic = publicPaths.has(pathname);
 
-  useTheme(isPublic ? 'light' : 'user');
+   useTheme(isPublic ? 'light' : 'user');
 }
