@@ -28,11 +28,11 @@ class MailService {
       const mailOptions = {
          from: config.smtpFrom,
          to,
-         subject: 'Recuperación de contraseña - LeinsAdvisor',
+         subject: 'Recuperación de contraseña - Jeito',
          html: `
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333;">
                <h2 style="color: #1a1a1a;">Recuperación de contraseña</h2>
-               <p>Recibimos una solicitud para restablecer tu contraseña en LeinsAdvisor.</p>
+               <p>Recibimos una solicitud para restablecer tu contraseña en Jeito.</p>
                <p>Haz clic en el siguiente botón para crear una nueva contraseña (este enlace expira en 15 minutos):</p>
                <p style="margin: 24px 0;">
                   <a href="${link}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
