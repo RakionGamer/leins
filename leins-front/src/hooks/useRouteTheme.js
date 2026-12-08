@@ -12,10 +12,7 @@ import { useTheme } from './useTheme';
  */
 export default function useRouteTheme() {
   const { pathname } = useLocation();
+  const isPublic = publicPaths.has(pathname);
 
-  // aplica el tema cada vez que cambia la ruta
-  useTheme(pathname === '/login' ? 'system' : 'user');
-
-  // dependencia explicita para que eslint no reclame
-  useEffect(() => {}, [pathname]);
+  useTheme(isPublic ? 'light' : 'user');
 }
