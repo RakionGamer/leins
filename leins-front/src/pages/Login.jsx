@@ -56,7 +56,7 @@ export default function Login() {
       ========================================= */}
 
       <div
-        className="relative w-full lg:w-[54%] bg-[#172F68]
+        className="relative w-full lg:w-[53%] bg-[#081739]
         min-h-[460px] lg:min-h-screen p-8 sm:p-12 lg:p-16
         flex flex-col justify-between overflow-hidden
         select-none"
@@ -66,13 +66,13 @@ export default function Login() {
 
         <div
           className="absolute -bottom-[26%] sm:-bottom-[28%]
-          lg:-bottom-[30%] left-[22%] sm:left-[24%]
-          lg:left-[26%] w-[86%] sm:w-[84%]
+          lg:-bottom-[30%] left-[20%] sm:left-[22%]
+          lg:left-[24%] w-[88%] sm:w-[86%]
           pointer-events-none select-none"
         >
           <JeitoCurve
             className="w-full h-auto block"
-            strokeColor="#11244E"
+            strokeColor="#10234E"
           />
         </div>
 
@@ -81,7 +81,7 @@ export default function Login() {
         <div className="relative z-10">
           <JeitoLogo
             className="w-28 sm:w-32 h-auto text-white"
-            dotColor="#1F6BFF"
+            dotColor="#5B8DEF"
             textColor="#FFFFFF"
           />
         </div>
@@ -99,12 +99,12 @@ export default function Login() {
             <h1
               className="font-nunito font-black text-white
               text-3xl sm:text-4xl lg:text-[42px]
-              xl:text-[46px] leading-[1.25] tracking-tight"
+              xl:text-[46px] leading-[1.22] tracking-tight"
             >
               <div>Tus finanzas</div>
 
               <div className="mt-1 sm:mt-1.5 flex items-center flex-wrap">
-                <span className="text-[#7FAAFF] mr-2 sm:mr-2.5">
+                <span className="text-[#699BFF] mr-2 sm:mr-2.5">
                   al día,
                 </span>
 
@@ -134,10 +134,10 @@ export default function Login() {
                 <div
                   key={item}
                   className="inline-flex items-center rounded-full
-                  bg-[#11244E] px-4 py-1.5 text-white
+                  bg-[#122654] px-4 py-1.5 text-white
                   text-xs sm:text-[13px] font-bold shadow-sm"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#1F6BFF] mr-2 shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-[#5B8DEF] mr-2 shrink-0" />
 
                   {item}
                 </div>
@@ -148,12 +148,12 @@ export default function Login() {
 
           {/* Sonrisa Jeito */}
 
-          <div className="shrink-0 self-center lg:self-auto lg:mr-6 xl:mr-10">
+          <div className="shrink-0 self-center lg:self-auto lg:mr-4 xl:mr-8">
 
             <JeitoSmile
-              className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32"
+              className="w-28 h-28 sm:w-32 sm:h-32 lg:w-40 lg:h-40"
               mouthColor="#FFFFFF"
-              eyeColor="#1F6BFF"
+              eyeColor="#5B8DEF"
               animated={true}
             />
 
@@ -181,7 +181,7 @@ export default function Login() {
       ========================================= */}
 
       <div
-        className="keep-light w-full lg:w-[46%] min-h-screen
+        className="keep-light w-full lg:w-[47%] min-h-screen
         flex items-center justify-center
         p-6 sm:p-10 lg:p-14
         bg-white text-[#0A1A3F] dark:text-[#0A1A3F]"
