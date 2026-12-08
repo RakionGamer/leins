@@ -22,47 +22,61 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
 
+  // =========================================
+  // PALETA DE COLORES JEITO
+  // =========================================
+
   const colors = {
-    left: '#122961',
-    right: '#0D1A38',
+    left: '#172F68',
+    right: '#FFFFFF',
     primary: '#1F6BFF',
     primaryHover: '#1558D6',
     accent: '#7FAAFF',
-    muted: '#91A4C5',
-    input: '#E8F0FF',
+    muted: '#55607A',
+    input: '#FFFFFF',
     inputText: '#0A1A3F',
-    border: '#D4E0F2',
+    border: '#D9E2EC',
     curve: '#11244E',
     white: '#FFFFFF',
+    navy: '#0A1A3F',
     error: '#E5484D',
   };
 
+  // =========================================
+  // ESTILOS REUTILIZABLES
+  // =========================================
+
   const inputClass = (hasError = false) =>
     `w-full h-11 sm:h-12 pl-10 pr-4 rounded-xl border
-    ${hasError
-      ? 'border-[#E5484D] focus:ring-[#E5484D]/20'
-      : 'border-[#D4E0F2] focus:border-[#1F6BFF] focus:ring-[#1F6BFF]/20'
+    ${
+      hasError
+        ? 'border-[#E5484D] focus:ring-[#E5484D]/20'
+        : 'border-[#D9E2EC] focus:border-[#1F6BFF] focus:ring-[#1F6BFF]/20'
     }
-    !bg-[#E8F0FF] !text-[#0A1A3F]
+    !bg-white !text-[#0A1A3F]
     placeholder-[#7185A7]
     font-sans text-sm focus:outline-none focus:ring-2
     transition-all`;
 
   const labelClass =
-    'block text-[11px] font-sans font-bold tracking-wider text-[#91A4C5] uppercase mb-1.5';
+    'block text-[11px] font-sans font-bold tracking-wider text-[#55607A] uppercase mb-1.5';
 
   const iconClass =
-    'absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7185A7] pointer-events-none';
+    'absolute left-3.5 top-1/2 -translate-y-1/2 text-[#91A4C5] pointer-events-none';
+
+  // =========================================
+  // COMPONENTE
+  // =========================================
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#0D1A38] overflow-hidden font-sans">
+    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white overflow-hidden font-sans">
 
       {/* =========================================
           PANEL IZQUIERDO: IDENTIDAD JEITO
       ========================================= */}
 
       <div
-        className="relative w-full lg:w-[54%] bg-[#122961]
+        className="relative w-full lg:w-[54%] bg-[#172F68]
         min-h-[460px] lg:min-h-screen p-8 sm:p-12 lg:p-16
         flex flex-col justify-between overflow-hidden
         select-none"
@@ -113,6 +127,7 @@ export default function Login() {
                 <span className="text-[#7FAAFF] mr-2 sm:mr-2.5">
                   al día,
                 </span>
+
                 <span>sin</span>
               </div>
 
@@ -120,6 +135,8 @@ export default function Login() {
                 planillas.
               </div>
             </h1>
+
+            {/* Descripción */}
 
             <p
               className="mt-5 text-[#91A4C5] text-xs sm:text-sm
@@ -137,10 +154,11 @@ export default function Login() {
                 <div
                   key={item}
                   className="inline-flex items-center rounded-full
-                  bg-[#0D2050]/70 px-4 py-1.5 text-white
+                  bg-[#11244E] px-4 py-1.5 text-white
                   text-xs sm:text-[13px] font-bold shadow-sm"
                 >
                   <span className="w-2 h-2 rounded-full bg-[#1F6BFF] mr-2 shrink-0" />
+
                   {item}
                 </div>
               ))}
@@ -151,12 +169,14 @@ export default function Login() {
           {/* Sonrisa Jeito */}
 
           <div className="shrink-0 self-center lg:self-auto lg:mr-6 xl:mr-10">
+
             <JeitoSmile
               className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32"
               mouthColor="#FFFFFF"
               eyeColor="#1F6BFF"
               animated={true}
             />
+
           </div>
 
         </div>
@@ -164,33 +184,35 @@ export default function Login() {
         {/* Slogan */}
 
         <div className="relative z-10 pt-4">
+
           <p
             className="italic text-xs sm:text-[13px]
             text-[#91A4C5] font-normal"
           >
             Sempre tem um jeito.
           </p>
+
         </div>
 
       </div>
 
       {/* =========================================
-          PANEL DERECHO: AUTENTICACIÓN
+          PANEL DERECHO: FORMULARIO CLARO
       ========================================= */}
 
       <div
         className="w-full lg:w-[46%] min-h-screen
         flex items-center justify-center
         p-6 sm:p-10 lg:p-14
-        bg-[#0D1A38] text-white"
+        bg-white text-[#0A1A3F]"
         style={{
-          backgroundColor: colors.right,
-          color: colors.white,
-          colorScheme: 'dark',
-          '--control-bg': colors.input,
-          '--control-text': colors.inputText,
+          backgroundColor: '#FFFFFF',
+          color: '#0A1A3F',
+          colorScheme: 'light',
+          '--control-bg': '#FFFFFF',
+          '--control-text': '#0A1A3F',
           '--control-placeholder': '#7185A7',
-          '--control-border': colors.border,
+          '--control-border': '#D9E2EC',
         }}
       >
 
@@ -205,13 +227,13 @@ export default function Login() {
 
                 <h2
                   className="font-nunito font-black
-                  text-white text-2xl sm:text-[28px]
+                  text-[#0A1A3F] text-2xl sm:text-[28px]
                   tracking-tight leading-snug"
                 >
                   Hola de nuevo
                 </h2>
 
-                <p className="mt-1 text-[#91A4C5] text-xs sm:text-[13px]">
+                <p className="mt-1 text-[#55607A] text-xs sm:text-[13px]">
                   Ingresa para ver con cuánto quedas este mes.
                 </p>
 
@@ -223,16 +245,19 @@ export default function Login() {
                 <div
                   role="alert"
                   className="mb-5 p-3 rounded-xl
-                  bg-[#E5484D]/10 border border-[#E5484D]/30
-                  text-[#FF8589] text-xs font-semibold
+                  bg-[#FDF0F0] border border-[#E5484D]/30
+                  text-[#E5484D] text-xs font-semibold
                   flex items-center gap-2"
                 >
+
                   <svg
                     className="w-4 h-4 shrink-0"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
                     <circle cx="12" cy="12" r="10" />
                     <line x1="12" y1="8" x2="12" y2="12" />
@@ -240,6 +265,7 @@ export default function Login() {
                   </svg>
 
                   <span>{formError}</span>
+
                 </div>
               )}
 
@@ -251,7 +277,7 @@ export default function Login() {
                 className="space-y-4"
               >
 
-                {/* Usuario */}
+                {/* Usuario o correo */}
 
                 <div>
 
@@ -268,6 +294,8 @@ export default function Login() {
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       >
                         <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                         <circle cx="12" cy="7" r="4" />
@@ -285,7 +313,7 @@ export default function Login() {
                   </div>
 
                   {errors.username && (
-                    <p className="text-[#FF8589] text-xs mt-1 font-semibold pl-1">
+                    <p className="text-[#E5484D] text-xs mt-1 font-semibold pl-1">
                       {errors.username.message}
                     </p>
                   )}
@@ -309,6 +337,8 @@ export default function Login() {
                         viewBox="0 0 24 24"
                         stroke="currentColor"
                         strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       >
                         <rect x="3" y="11" width="18" height="11" rx="2" />
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" />
@@ -323,11 +353,13 @@ export default function Login() {
                       {...register('password')}
                     />
 
+                    {/* Mostrar / ocultar contraseña */}
+
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3.5 top-1/2
-                      -translate-y-1/2 text-[#7185A7]
+                      -translate-y-1/2 text-[#91A4C5]
                       hover:text-[#1F6BFF] transition-colors"
                       aria-label={
                         showPassword
@@ -335,35 +367,45 @@ export default function Login() {
                           : 'Ver contraseña'
                       }
                     >
+
                       {showPassword ? (
+
                         <svg
                           className="w-4 h-4"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
                           strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                         >
                           <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
                           <line x1="1" y1="1" x2="23" y2="23" />
                         </svg>
+
                       ) : (
+
                         <svg
                           className="w-4 h-4"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
                           strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
                         >
                           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
+
                       )}
+
                     </button>
 
                   </div>
 
                   {errors.password && (
-                    <p className="text-[#FF8589] text-xs mt-1 font-semibold pl-1">
+                    <p className="text-[#E5484D] text-xs mt-1 font-semibold pl-1">
                       {errors.password.message}
                     </p>
                   )}
@@ -381,10 +423,10 @@ export default function Login() {
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
                       className="w-4 h-4 rounded accent-[#1F6BFF]
-                      border-[#7185A7] cursor-pointer"
+                      border-[#D9E2EC] cursor-pointer"
                     />
 
-                    <span className="font-medium text-white">
+                    <span className="font-medium text-[#0A1A3F]">
                       Recordarme
                     </span>
 
@@ -392,7 +434,9 @@ export default function Login() {
 
                   <Link
                     to="/forgot-password"
-                    className="font-semibold text-[#1F6BFF] hover:text-[#7FAAFF] hover:underline transition-colors"
+                    className="font-semibold text-[#1F6BFF]
+                    hover:text-[#1558D6] hover:underline
+                    transition-colors"
                   >
                     ¿Olvidaste tu contraseña?
                   </Link>
@@ -411,14 +455,15 @@ export default function Login() {
                     hover:bg-[#1558D6] text-white
                     font-nunito font-black text-sm sm:text-[15px]
                     flex items-center justify-center gap-1.5
-                    transition-all shadow-lg shadow-[#1F6BFF]/20
+                    transition-all shadow-sm
                     disabled:opacity-60 disabled:cursor-not-allowed
                     focus:outline-none focus:ring-2
                     focus:ring-[#1F6BFF] focus:ring-offset-2
-                    focus:ring-offset-[#0D1A38]"
+                    focus:ring-offset-white cursor-pointer"
                   >
 
                     {loading ? (
+
                       <>
                         <svg
                           className="animate-spin h-4 w-4 text-white"
@@ -434,6 +479,7 @@ export default function Login() {
                             stroke="currentColor"
                             strokeWidth="4"
                           />
+
                           <path
                             className="opacity-75"
                             fill="currentColor"
@@ -443,7 +489,9 @@ export default function Login() {
 
                         <span>Ingresando...</span>
                       </>
+
                     ) : (
+
                       <>
                         <span>Ingresar</span>
 
@@ -458,6 +506,7 @@ export default function Login() {
                           <path d="M9 5l7 7-7 7" />
                         </svg>
                       </>
+
                     )}
 
                   </button>
@@ -466,15 +515,16 @@ export default function Login() {
 
               </form>
 
-              {/* Ayuda */}
+              {/* Pie de ayuda */}
 
-              <div className="mt-8 text-center text-xs text-[#91A4C5]">
+              <div className="mt-8 text-center text-xs text-[#55607A] font-sans">
 
                 ¿Necesitas ayuda? Escríbenos a{' '}
 
                 <a
                   href="mailto:hola@jeito.cl"
-                  className="font-bold text-white hover:text-[#1F6BFF] transition-colors"
+                  className="font-bold text-[#0A1A3F]
+                  hover:text-[#1F6BFF] transition-colors"
                 >
                   hola@jeito.cl
                 </a>
@@ -482,6 +532,7 @@ export default function Login() {
               </div>
 
             </>
+
           ) : (
 
             /* =========================================
@@ -494,44 +545,58 @@ export default function Login() {
 
                 <div
                   className="mx-auto w-14 h-14
-                  bg-[#1F6BFF]/15 text-[#7FAAFF]
+                  bg-[#EEF3FF] text-[#1F6BFF]
                   rounded-full flex items-center
-                  justify-center mb-4 ring-4 ring-[#1F6BFF]/10"
+                  justify-center mb-4 ring-4 ring-[#EEF3FF]/60"
                 >
+
                   <svg
                     className="w-7 h-7"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
                     strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     <path d="M9 12l2 2 4-4" />
                   </svg>
+
                 </div>
 
-                <h2 className="font-nunito font-black text-2xl text-white">
+                <h2
+                  className="font-nunito font-black
+                  text-2xl text-[#0A1A3F]"
+                >
                   Verificación de 2 Pasos
                 </h2>
 
-                <p className="text-xs sm:text-[13px] text-[#91A4C5] mt-2">
+                <p className="text-xs sm:text-[13px] text-[#55607A] mt-2">
                   Protección activa. Ingresa el código de 6 dígitos.
                 </p>
 
               </div>
 
+              {/* Error 2FA */}
+
               {formError && (
                 <div
                   role="alert"
                   className="mb-5 p-3 rounded-xl
-                  bg-[#E5484D]/10 border border-[#E5484D]/30
-                  text-[#FF8589] text-xs font-semibold"
+                  bg-[#FDF0F0] border border-[#E5484D]/30
+                  text-[#E5484D] text-xs font-semibold"
                 >
                   {formError}
                 </div>
               )}
 
-              <form className="space-y-6" onSubmit={submit2FA}>
+              <form
+                className="space-y-6"
+                onSubmit={submit2FA}
+              >
+
+                {/* Código */}
 
                 <div className="flex justify-center">
 
@@ -548,14 +613,16 @@ export default function Login() {
                     placeholder="000 000"
                     className="block w-full text-center text-3xl
                     tracking-[0.5em] font-amount font-semibold
-                    py-3 !bg-[#E8F0FF] !text-[#0A1A3F]
-                    border-2 border-[#D4E0F2] rounded-xl
+                    py-3 !bg-white !text-[#0A1A3F]
+                    border-2 border-[#D9E2EC] rounded-xl
                     focus:border-[#1F6BFF] focus:ring-4
-                    focus:ring-[#1F6BFF]/20 outline-none
-                    transition-all placeholder-[#7185A7]/50"
+                    focus:ring-[#1F6BFF]/10 outline-none
+                    transition-all placeholder-[#7185A7]/40"
                   />
 
                 </div>
+
+                {/* Verificar */}
 
                 <button
                   type="submit"
@@ -565,13 +632,17 @@ export default function Login() {
                   hover:bg-[#1558D6] text-white
                   font-nunito font-black text-sm sm:text-[15px]
                   flex items-center justify-center gap-1.5
-                  transition-all shadow-lg shadow-[#1F6BFF]/20
-                  disabled:opacity-60 disabled:cursor-not-allowed"
+                  transition-all shadow-sm
+                  disabled:opacity-60 disabled:cursor-not-allowed
+                  cursor-pointer"
                 >
 
                   {loading ? (
+
                     <span>Verificando...</span>
+
                   ) : (
+
                     <>
                       <span>Verificar acceso</span>
 
@@ -586,15 +657,18 @@ export default function Login() {
                         <path d="M9 5l7 7-7 7" />
                       </svg>
                     </>
+
                   )}
 
                 </button>
+
+                {/* Volver */}
 
                 <button
                   type="button"
                   onClick={resetToStep1}
                   className="w-full text-xs font-semibold
-                  text-[#91A4C5] hover:text-white
+                  text-[#55607A] hover:text-[#0A1A3F]
                   mt-3 py-2 transition-colors
                   flex items-center justify-center gap-1"
                 >
