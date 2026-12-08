@@ -23,43 +23,23 @@ export default function Login() {
   const [rememberMe, setRememberMe] = useState(true);
 
   // =========================================
-  // PALETA DE COLORES JEITO
-  // =========================================
-
-  const colors = {
-    left: '#172F68',
-    right: '#FFFFFF',
-    primary: '#1F6BFF',
-    primaryHover: '#1558D6',
-    accent: '#7FAAFF',
-    muted: '#55607A',
-    input: '#FFFFFF',
-    inputText: '#0A1A3F',
-    border: '#D9E2EC',
-    curve: '#11244E',
-    white: '#FFFFFF',
-    navy: '#0A1A3F',
-    error: '#E5484D',
-  };
-
-  // =========================================
   // ESTILOS REUTILIZABLES
   // =========================================
 
   const inputClass = (hasError = false) =>
-    `w-full h-11 sm:h-12 pl-10 pr-4 rounded-xl border
+    `keep-light w-full h-11 sm:h-12 pl-10 pr-4 rounded-xl border
     ${
       hasError
         ? 'border-[#E5484D] focus:ring-[#E5484D]/20'
         : 'border-[#D9E2EC] focus:border-[#1F6BFF] focus:ring-[#1F6BFF]/20'
     }
-    !bg-white !text-[#0A1A3F]
+    bg-white text-[#0A1A3F] dark:text-[#0A1A3F]
     placeholder-[#7185A7]
     font-sans text-sm focus:outline-none focus:ring-2
     transition-all`;
 
   const labelClass =
-    'block text-[11px] font-sans font-bold tracking-wider text-[#55607A] uppercase mb-1.5';
+    'block text-[11px] font-sans font-bold tracking-wider text-[#55607A] dark:text-[#55607A] uppercase mb-1.5';
 
   const iconClass =
     'absolute left-3.5 top-1/2 -translate-y-1/2 text-[#91A4C5] pointer-events-none';
@@ -69,7 +49,7 @@ export default function Login() {
   // =========================================
 
   return (
-    <div className="min-h-screen w-full flex flex-col lg:flex-row bg-white overflow-hidden font-sans">
+    <div className="keep-light min-h-screen w-full flex flex-col lg:flex-row bg-white overflow-hidden font-sans">
 
       {/* =========================================
           PANEL IZQUIERDO: IDENTIDAD JEITO
@@ -201,19 +181,10 @@ export default function Login() {
       ========================================= */}
 
       <div
-        className="w-full lg:w-[46%] min-h-screen
+        className="keep-light w-full lg:w-[46%] min-h-screen
         flex items-center justify-center
         p-6 sm:p-10 lg:p-14
-        bg-white text-[#0A1A3F]"
-        style={{
-          backgroundColor: '#FFFFFF',
-          color: '#0A1A3F',
-          colorScheme: 'light',
-          '--control-bg': '#FFFFFF',
-          '--control-text': '#0A1A3F',
-          '--control-placeholder': '#7185A7',
-          '--control-border': '#D9E2EC',
-        }}
+        bg-white text-[#0A1A3F] dark:text-[#0A1A3F]"
       >
 
         <div className="w-full max-w-[360px] sm:max-w-[380px]">
@@ -227,13 +198,14 @@ export default function Login() {
 
                 <h2
                   className="font-nunito font-black
-                  text-[#0A1A3F] text-2xl sm:text-[28px]
+                  text-[#0A1A3F] dark:text-[#0A1A3F]
+                  text-2xl sm:text-[28px]
                   tracking-tight leading-snug"
                 >
                   Hola de nuevo
                 </h2>
 
-                <p className="mt-1 text-[#55607A] text-xs sm:text-[13px]">
+                <p className="mt-1 text-[#55607A] dark:text-[#55607A] text-xs sm:text-[13px]">
                   Ingresa para ver con cuánto quedas este mes.
                 </p>
 
@@ -426,7 +398,7 @@ export default function Login() {
                       border-[#D9E2EC] cursor-pointer"
                     />
 
-                    <span className="font-medium text-[#0A1A3F]">
+                    <span className="font-medium text-[#0A1A3F] dark:text-[#0A1A3F]">
                       Recordarme
                     </span>
 
@@ -517,13 +489,13 @@ export default function Login() {
 
               {/* Pie de ayuda */}
 
-              <div className="mt-8 text-center text-xs text-[#55607A] font-sans">
+              <div className="mt-8 text-center text-xs text-[#55607A] dark:text-[#55607A] font-sans">
 
                 ¿Necesitas ayuda? Escríbenos a{' '}
 
                 <a
                   href="mailto:hola@jeito.cl"
-                  className="font-bold text-[#0A1A3F]
+                  className="font-bold text-[#0A1A3F] dark:text-[#0A1A3F]
                   hover:text-[#1F6BFF] transition-colors"
                 >
                   hola@jeito.cl
@@ -567,12 +539,12 @@ export default function Login() {
 
                 <h2
                   className="font-nunito font-black
-                  text-2xl text-[#0A1A3F]"
+                  text-2xl text-[#0A1A3F] dark:text-[#0A1A3F]"
                 >
                   Verificación de 2 Pasos
                 </h2>
 
-                <p className="text-xs sm:text-[13px] text-[#55607A] mt-2">
+                <p className="text-xs sm:text-[13px] text-[#55607A] dark:text-[#55607A] mt-2">
                   Protección activa. Ingresa el código de 6 dígitos.
                 </p>
 
@@ -611,9 +583,9 @@ export default function Login() {
                       setTwoFactorCode(e.target.value.replace(/\D/g, ''))
                     }
                     placeholder="000 000"
-                    className="block w-full text-center text-3xl
+                    className="keep-light block w-full text-center text-3xl
                     tracking-[0.5em] font-amount font-semibold
-                    py-3 !bg-white !text-[#0A1A3F]
+                    py-3 bg-white text-[#0A1A3F] dark:text-[#0A1A3F]
                     border-2 border-[#D9E2EC] rounded-xl
                     focus:border-[#1F6BFF] focus:ring-4
                     focus:ring-[#1F6BFF]/10 outline-none
@@ -668,7 +640,8 @@ export default function Login() {
                   type="button"
                   onClick={resetToStep1}
                   className="w-full text-xs font-semibold
-                  text-[#55607A] hover:text-[#0A1A3F]
+                  text-[#55607A] dark:text-[#55607A]
+                  hover:text-[#0A1A3F] dark:hover:text-[#0A1A3F]
                   mt-3 py-2 transition-colors
                   flex items-center justify-center gap-1"
                 >
