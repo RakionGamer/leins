@@ -14,7 +14,7 @@ class ReconcileService {
       if (type === "expense") {
          return `AND (
             ${op} IN ('EXPENSE', 'COMPRA', 'COMPRAS', 'expense', 'compra', 'compras')
-            OR (${op} IS NULL AND ${code} = 1002)
+            OR (${op} IS NULL AND ${code} IN (1002, 2001, 2002, 2003))
             OR (${op} IS NULL AND ${code} IN (33,34) AND (${received} IS NOT NULL OR ${purchaseType} IS NOT NULL))
             OR (${op} IS NULL AND ${code} IS NULL)
          )
@@ -42,7 +42,7 @@ class ReconcileService {
 
       const isExpenseDoc = `(
          ${op} IN ('EXPENSE', 'COMPRA', 'COMPRAS', 'expense', 'compra', 'compras')
-         OR (${op} IS NULL AND ${code} = 1002)
+         OR (${op} IS NULL AND ${code} IN (1002, 2001, 2002, 2003))
          OR (${op} IS NULL AND ${code} IN (33,34) AND (${received} IS NOT NULL OR ${purchaseType} IS NOT NULL))
          OR (${op} IS NULL AND ${code} IS NULL)
       )`;

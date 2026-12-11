@@ -97,6 +97,24 @@ export const SII_DOCUMENT_TYPES = {
       label: '1002 - Boleta de Honorarios Recibida',
       family: 'HONORARIO',
       color: '#2563eb'
+   },
+   2001: {
+      code: 2001,
+      slug: 'remuneracion',
+      abbr: 'LIQ',
+      name: 'Liquidación de Sueldo',
+      label: '2001 - Liquidación de Sueldo',
+      family: 'REMUNERACION',
+      color: '#0d9488'
+   },
+   2002: {
+      code: 2002,
+      slug: 'previred',
+      abbr: 'PRV',
+      name: 'Cotizaciones Previsionales (Previred)',
+      label: '2002 - Previred Leyes Sociales',
+      family: 'REMUNERACION',
+      color: '#7c3aed'
    }
 };
 

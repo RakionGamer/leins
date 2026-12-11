@@ -2344,7 +2344,7 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          || ([33, 34].includes(docTypeCode) && !doc.received_date && !doc.purchase_type)
       );
       const isLegacyExpenseDoc = !docOperationType && (
-         docTypeCode === 1002
+         [1002, 2001, 2002, 2003].includes(docTypeCode)
          || isLegacyPurchaseDoc
          || doc.doc_type_code == null
       );
@@ -2432,6 +2432,9 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          const clientesAcc = accounts.find(a => a.code === '11.05.10' || a.name.toLowerCase().includes('clientes'));
          const proveedoresAcc = accounts.find(a => a.code === '21.07.10' || a.name.toLowerCase().includes('proveedores'));
          const honorariosPorPagar = accounts.find(a => a.code === '21.12.15' || a.name.toLowerCase().includes('honorarios por pagar'));
+         const remunPorPagar = accounts.find(a => a.code === '21.12.10' || a.name.toLowerCase().includes('remuneraciones por pagar'));
+         const previredPorPagar = accounts.find(a => a.code === '21.12.55' || a.name.toLowerCase().includes('cotizaciones previsionales'));
+         const finiquitoPorPagar = accounts.find(a => a.code === '21.12.70' || a.name.toLowerCase().includes('finiquitos por pagar'));
          const clientesBoletasAcc = accounts.find(a => a.code === '11.05.20' || a.name.toLowerCase().includes('clientes boletas')) || clientesAcc;
 
          const rut = (doc.counterparty_rut || '').toUpperCase();
@@ -2440,8 +2443,24 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          if (bankTx.type === 'expense' && bankAcc) {
             const docTypeCode = Number(doc.get?.("doc_type_code") || doc.doc_type_code || 0);
             const isHonorario = docTypeCode === 1002;
-            const contraCuenta = isHonorario ? honorariosPorPagar : proveedoresAcc;
-            const contraDesc = isHonorario ? 'Pago Honorarios' : 'Pago Proveedor';
+            const isRemun = docTypeCode === 2001;
+            const isPrevired = docTypeCode === 2002;
+            const isFiniquito = docTypeCode === 2003;
+            const contraCuenta =
+               (isHonorario && honorariosPorPagar) ? honorariosPorPagar :
+               (isRemun && remunPorPagar) ? remunPorPagar :
+               (isPrevired && previredPorPagar) ? previredPorPagar :
+               (isFiniquito && finiquitoPorPagar) ? finiquitoPorPagar :
+               proveedoresAcc;
+            const contraDesc = isHonorario
+               ? 'Pago Honorarios'
+               : isRemun
+               ? 'Pago Remuneración'
+               : isPrevired
+               ? 'Pago Previred'
+               : isFiniquito
+               ? 'Pago Finiquito'
+               : 'Pago Proveedor';
             if (contraCuenta) {
                await accountingService.createEntry(entityId, {
                   entry_date: bankTx.issued_at || doc.issue_date,

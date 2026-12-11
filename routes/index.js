@@ -12,6 +12,7 @@ const notificationsRouter = require('./notifications.router');
 const dashboardRouter = require('./dashboard.router');
 const accountingRouter = require('./accounting.router');
 const contactsRouter = require('./contacts.router');
+const payrollRouter = require('./payroll.router');
 const boletaQueueRouter = require('./boleta-queue.router');
 
 function routerApi(app) {
@@ -34,6 +35,7 @@ function routerApi(app) {
    router.use('/dashboard', jwtValidate, dashboardRouter);
    router.use('/accounting', jwtValidate, accountingRouter);
    router.use('/contacts', jwtValidate, contactsRouter);
+   router.use('/payroll', jwtValidate, payrollRouter);
 }
 
 module.exports = routerApi;

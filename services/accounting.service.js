@@ -2809,7 +2809,7 @@ class AccountingService {
 
    // --- Asientos Contables ---
    async createEntry(entityId, payload) {
-      const { entry_date, concept, items = [], source_type = "MANUAL", source_id = null } = payload;
+      const { entry_date, concept, items = [], source_type = "MANUAL", source_id = null, transaction: externalTx = null } = payload;
 
       if (!items || items.length < 2) {
          throw boom.badRequest("Un asiento contable debe tener al menos 2 movimientos (Debe y Haber)");
@@ -2857,7 +2857,7 @@ class AccountingService {
          );
       }
 
-      const t = await sequelize.transaction();
+      const t = externalTx || (await sequelize.transaction());
       try {
          // Obtener el siguiente número de asiento correlativo para la entidad
          const maxEntry = await models.AccountingEntry.max("entry_number", {
@@ -2893,11 +2893,13 @@ class AccountingService {
          }));
 
          await models.AccountingEntryItem.bulkCreate(itemRecords, { transaction: t });
-         await t.commit();
-
-         return this.getEntryById(entityId, entry.id);
+         if (!externalTx) {
+            await t.commit();
+            return this.getEntryById(entityId, entry.id);
+         }
+         return entry;
       } catch (err) {
-         await t.rollback();
+         if (!externalTx) await t.rollback();
          throw err;
       }
    }
@@ -3348,15 +3350,35 @@ class AccountingService {
             const opType = getDocOpType(doc);
 
             if (opType === 'EXPENSE') {
+               const docTypeCode = Number(doc.doc_type_code);
                const honorariosPorPagar = accountByCode.get("21.12.15") || allAccounts.find((a) => a.name.toLowerCase().includes("honorarios por pagar"));
-               const isBHE = doc.doc_type_code === 1002;
-               const payableAccount = (isBHE && honorariosPorPagar) ? honorariosPorPagar : proveedores;
+               const remunPorPagar = accountByCode.get("21.12.10") || allAccounts.find((a) => a.name.toLowerCase().includes("remuneraciones por pagar"));
+               const previredPorPagar = accountByCode.get("21.12.55") || allAccounts.find((a) => a.name.toLowerCase().includes("cotizaciones previsionales"));
+               const finiquitoPorPagar = accountByCode.get("21.12.70") || allAccounts.find((a) => a.name.toLowerCase().includes("finiquitos por pagar"));
+               const isBHE = docTypeCode === 1002;
+               const isRemun = docTypeCode === 2001;
+               const isPrevired = docTypeCode === 2002;
+               const isFiniquito = docTypeCode === 2003;
+               const payableAccount =
+                  (isBHE && honorariosPorPagar) ? honorariosPorPagar :
+                  (isRemun && remunPorPagar) ? remunPorPagar :
+                  (isPrevired && previredPorPagar) ? previredPorPagar :
+                  (isFiniquito && finiquitoPorPagar) ? finiquitoPorPagar :
+                  proveedores;
 
                if (payableAccount) {
-                  // Documento de Compra u Honorario
+                  // Documento de Compra, Honorario o Remuneración
                   if (bankTx.type === 'expense') {
                      // Pago normal
-                     const glosaPago = isBHE ? `Pago BH Nro ${doc.folio || '-'} ${name || rut}` : `Pago proveedor ${name || rut} Folio ${doc.folio || '-'}`;
+                     const glosaPago = isBHE
+                        ? `Pago BH Nro ${doc.folio || '-'} ${name || rut}`
+                        : isRemun
+                        ? `Pago Remuneración ${doc.period_month || ''}/${doc.period_year || ''} ${name || rut}`.trim()
+                        : isPrevired
+                        ? `Pago Previred ${doc.period_month || ''}/${doc.period_year || ''}`.trim()
+                        : isFiniquito
+                        ? `Pago Finiquito ${name || rut}`
+                        : `Pago proveedor ${name || rut} Folio ${doc.folio || '-'}`;
                      await this.createEntry(entityId, {
                         entry_date: bankTx.issued_at || doc.issue_date,
                         concept: glosaPago,
@@ -4299,6 +4321,13 @@ class AccountingService {
             accounts: ['21.12.15']
          },
          {
+            key: 'pagos_remuneraciones',
+            name: 'Pagos de Remuneraciones y Leyes Sociales',
+            code: '21.12.10',
+            type: 'outflow',
+            accounts: ['21.12.10', '21.12.55']
+         },
+         {
             key: 'pagos_gastos',
             name: 'Pagos de Gastos Directos y Operacionales',
             code: '61.04.00',
@@ -4377,6 +4406,13 @@ class AccountingService {
                conceptData.pagos_honorarios.monthly[mKey] = (conceptData.pagos_honorarios.monthly[mKey] || 0) + amount;
                conceptData.pagos_honorarios.total += amount;
                addConceptAccountAmount('pagos_honorarios', targetAccCode, targetAccName, mKey, amount);
+            } else if (docTypeCode === 2001 || docTypeCode === 2002 || docTypeCode === 2003) {
+               // Conciliado con Liquidación de Sueldo, Previred o Finiquito
+               const targetAccCode = docTypeCode === 2002 ? '21.12.55' : '21.12.10';
+               const targetAccName = docTypeCode === 2002 ? 'Cotizaciones Previsionales Por pagar' : 'Remuneraciones Por Pagar';
+               conceptData.pagos_remuneraciones.monthly[mKey] = (conceptData.pagos_remuneraciones.monthly[mKey] || 0) + amount;
+               conceptData.pagos_remuneraciones.total += amount;
+               addConceptAccountAmount('pagos_remuneraciones', targetAccCode, targetAccName, mKey, amount);
             } else if (docTypeCode == null || doc?.source === 'MANUAL') {
                // Gasto Directo / Sin soporte tributado (Arriendo, Patente, etc.)
                const targetAccCode = docAcc ? docAcc.code : '61.04.10';
@@ -4402,9 +4438,10 @@ class AccountingService {
          const cobros = conceptData.cobros_clientes.monthly[m.key] || 0;
          const proveedores = conceptData.pagos_proveedores.monthly[m.key] || 0;
          const honorarios = conceptData.pagos_honorarios.monthly[m.key] || 0;
+         const remuneraciones = conceptData.pagos_remuneraciones.monthly[m.key] || 0;
          const gastos = conceptData.pagos_gastos.monthly[m.key] || 0;
 
-         const net = cobros - proveedores - honorarios - gastos;
+         const net = cobros - proveedores - honorarios - remuneraciones - gastos;
          operacionMonthly[m.key] = net;
          totalOperacion += net;
       }
@@ -4469,6 +4506,20 @@ class AccountingService {
                   }))
                },
                {
+                  key: 'pagos_remuneraciones',
+                  code: '21.12.10',
+                  name: 'Pagos de Remuneraciones y Leyes Sociales',
+                  isOutflow: true,
+                  monthlyAmounts: conceptData.pagos_remuneraciones.monthly,
+                  total: conceptData.pagos_remuneraciones.total,
+                  accounts: Object.values(conceptData.pagos_remuneraciones.accounts).map(a => ({
+                     code: a.code,
+                     name: a.name,
+                     monthlyAmounts: a.monthly,
+                     total: a.total
+                  }))
+               },
+               {
                   key: 'pagos_gastos',
                   code: '61.04.00',
                   name: 'Pagos de Gastos Directos y Operacionales',
@@ -4498,7 +4549,7 @@ class AccountingService {
          },
          kpis: {
             totalIncomes: conceptData.cobros_clientes.total,
-            totalExpenses: conceptData.pagos_proveedores.total + conceptData.pagos_honorarios.total + conceptData.pagos_gastos.total,
+            totalExpenses: conceptData.pagos_proveedores.total + conceptData.pagos_honorarios.total + conceptData.pagos_remuneraciones.total + conceptData.pagos_gastos.total,
             netOperatingFlow: totalOperacion,
             currentBankBalance: runningBankBalance
          },
@@ -4591,6 +4642,8 @@ class AccountingService {
          targetConceptName = 'Pagos Efectivos a Proveedores';
       } else if (conceptKey === 'pagos_honorarios' || accountCode === '21.12.15') {
          targetConceptName = 'Pagos Efectivos de Honorarios';
+      } else if (conceptKey === 'pagos_remuneraciones' || accountCode === '21.12.10' || accountCode === '21.12.55') {
+         targetConceptName = 'Pagos de Remuneraciones y Leyes Sociales';
       } else if (conceptKey === 'pagos_gastos' || accountCode === '61.04.00') {
          targetConceptName = 'Pagos de Gastos Directos y Operacionales';
       }
@@ -4616,8 +4669,10 @@ class AccountingService {
             }
          } else if (conceptKey === 'pagos_honorarios' || accountCode === '21.12.15') {
             match = tx.type === 'expense' && docTypeCode === 1002;
+         } else if (conceptKey === 'pagos_remuneraciones' || accountCode === '21.12.10' || accountCode === '21.12.55') {
+            match = tx.type === 'expense' && (docTypeCode === 2001 || docTypeCode === 2002 || docTypeCode === 2003);
          } else if (conceptKey === 'pagos_gastos' || accountCode === '61.04.00') {
-            match = tx.type === 'expense' && (docTypeCode == null || doc?.source === 'MANUAL');
+            match = tx.type === 'expense' && (docTypeCode == null || doc?.source === 'MANUAL') && ![2001, 2002, 2003].includes(docTypeCode);
          } else if (conceptKey === 'pagos_proveedores' || accountCode === '21.07.10') {
             match = tx.type === 'expense' && (docTypeCode !== 1002 && docTypeCode != null && doc?.source !== 'MANUAL');
          } else if (conceptKey === 'operacion') {

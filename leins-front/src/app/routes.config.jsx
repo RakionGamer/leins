@@ -8,6 +8,7 @@ const EntitiesPage = lazy(() => import('../pages/entities/EntitiesPage'));
 const BankCartolasPage = lazy(() => import('../pages/bank/BankCartolasPage'));
 const BankAccountsPage = lazy(() => import('../pages/bank/BankAccountsPage'));
 const PurchaseInvoices = lazy(() => import('../pages/egress/PurchaseInvoices'));
+const RemunerationsPage = lazy(() => import('../pages/egress/RemunerationsPage'));
 const SalesHonorariumReceipts = lazy(() => import('../pages/income/SalesHonorariumReceipts'));
 const SalesBoletas = lazy(() => import('../pages/income/SalesBoletas'));
 const Receivables = lazy(() => import('../pages/income/Receivables'));
@@ -50,6 +51,7 @@ export const routesConfig = [
          { path: 'bank/cartolas', element: <BankCartolasPage /> },
          { path: 'bank/accounts', element: <BankAccountsPage /> },
          { path: 'expenses/purchases', element: <PurchaseInvoices /> },
+         { path: 'expenses/remunerations', element: <RemunerationsPage /> },
          { path: 'expenses/payables', element: <Payables /> },
          { path: 'expenses/honorarium-receipts', element: <SalesHonorariumReceipts /> },
          { path: 'income/sales-honorarium-receipts', element: <SalesHonorariumReceipts /> },
@@ -84,6 +86,7 @@ export const entityScopedPaths = new Set([
    '/bank/cartolas',
    '/bank/accounts',
    '/expenses/purchases',
+   '/expenses/remunerations',
    '/expenses/payables',
    '/expenses/honorarium-receipts',
    '/income/sales-boletas',

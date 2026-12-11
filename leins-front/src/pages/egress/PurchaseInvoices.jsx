@@ -234,7 +234,7 @@ export default function PurchaseInvoicesAdapted() {
          entityId: effectiveEntityId,
          operationType: 'EXPENSE',
          type: docType || undefined,
-         excludeType: '1002',
+         excludeType: '1002,2001,2002,2003',
          folio: debFolioQuery?.trim() || undefined,
          client: debSearchQuery?.trim() || undefined,
          source: sourceFilter || undefined,
