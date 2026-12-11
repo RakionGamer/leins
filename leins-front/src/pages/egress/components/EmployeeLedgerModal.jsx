@@ -20,39 +20,39 @@ export default function EmployeeLedgerModal({ isOpen, onClose, entityId, employe
 
    return (
       <Modal
-         open={isOpen}
+         isOpen={isOpen}
          onClose={onClose}
          title={data?.employee ? `Ficha Sub-Auxiliar: ${data.employee.name} (${data.employee.rut})` : 'Ficha del Trabajador'}
-         size="xl"
+         maxWidth="max-w-4xl"
       >
          {loading ? (
-            <div className="py-10 text-center text-sm text-[var(--muted)]">Cargando historial...</div>
+            <div className="py-10 text-center text-sm text-[#55607A]">Cargando historial...</div>
          ) : !data ? (
-            <div className="py-10 text-center text-sm text-[var(--muted)]">No se pudo cargar la ficha.</div>
+            <div className="py-10 text-center text-sm text-[#55607A]">No se pudo cargar la ficha.</div>
          ) : (
             <div className="space-y-4">
-               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[var(--surface-hover)]/40 p-3.5 rounded-xl border border-[var(--border)]">
+               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8FAFF]/40 p-3.5 rounded-xl border border-[#E2EAFD]">
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Total Costo Empresa</div>
+                     <div className="text-[11px] text-[#55607A]">Total Costo Empresa</div>
                      <div className="text-sm font-bold text-blue-600">{clp(data.summary.total_costo_empresa)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Total Líquido Devengado</div>
-                     <div className="text-sm font-bold text-[var(--heading)]">{clp(data.summary.total_devengado_liquido)}</div>
+                     <div className="text-[11px] text-[#55607A]">Total Líquido Devengado</div>
+                     <div className="text-sm font-bold text-[#0A1A3F]">{clp(data.summary.total_devengado_liquido)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Total Pagado</div>
+                     <div className="text-[11px] text-[#55607A]">Total Pagado</div>
                      <div className="text-sm font-bold text-emerald-600">{clp(data.summary.total_pagado)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Saldo Pendiente</div>
+                     <div className="text-[11px] text-[#55607A]">Saldo Pendiente</div>
                      <div className="text-sm font-bold text-amber-600">{clp(data.summary.saldo_pendiente)}</div>
                   </div>
                </div>
 
-               <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+               <div className="overflow-x-auto rounded-xl border border-[#E2EAFD]">
                   <table className="min-w-full text-xs">
-                     <thead className="bg-[var(--surface-hover)] text-[var(--muted)]">
+                     <thead className="bg-[#F8FAFF] text-[#55607A]">
                         <tr>
                            <th className="px-3 py-2.5 text-left">Período</th>
                            <th className="px-3 py-2.5 text-right">Costo Empresa</th>
@@ -64,17 +64,17 @@ export default function EmployeeLedgerModal({ isOpen, onClose, entityId, employe
                            <th className="px-3 py-2.5 text-right">Acción</th>
                         </tr>
                      </thead>
-                     <tbody className="divide-y divide-[var(--border)]">
+                     <tbody className="divide-y divide-[#EFF3FF]">
                         {data.slips.length === 0 ? (
                            <tr>
-                              <td colSpan={8} className="px-3 py-6 text-center text-[var(--muted)]">
+                              <td colSpan={8} className="px-3 py-6 text-center text-[#55607A]">
                                  Sin liquidaciones registradas para este trabajador.
                               </td>
                            </tr>
                         ) : (
                            data.slips.map((s) => (
-                              <tr key={s.id} className="hover:bg-[var(--surface-hover)]/40">
-                                 <td className="px-3 py-2.5 font-medium text-[var(--heading)]">
+                              <tr key={s.id} className="hover:bg-[#F8FAFF]/40">
+                                 <td className="px-3 py-2.5 font-medium text-[#0A1A3F]">
                                     {String(s.period_month).padStart(2, '0')}/{s.period_year}
                                  </td>
                                  <td className="px-3 py-2.5 text-right font-mono">{clp(s.costo_empresa)}</td>

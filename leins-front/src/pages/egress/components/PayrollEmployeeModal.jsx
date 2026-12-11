@@ -57,93 +57,93 @@ export default function PayrollEmployeeModal({ isOpen, onClose, entityId, employ
 
    return (
       <Modal
-         open={isOpen}
+         isOpen={isOpen}
          onClose={onClose}
          title={isEdit ? 'Editar Trabajador' : 'Nuevo Trabajador'}
-         size="md"
+         maxWidth="max-w-md"
       >
          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">RUT *</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">RUT *</label>
                   <input
                      type="text"
                      required
                      value={form.rut}
                      onChange={(e) => setForm((f) => ({ ...f, rut: e.target.value }))}
                      placeholder="12.345.678-9"
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Nombre Completo *</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Nombre Completo *</label>
                   <input
                      type="text"
                      required
                      value={form.name}
                      onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                      placeholder="Juan Pérez González"
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Email</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Email</label>
                   <input
                      type="email"
                      value={form.email}
                      onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                      placeholder="juan@empresa.cl"
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Teléfono</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Teléfono</label>
                   <input
                      type="text"
                      value={form.phone}
                      onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                      placeholder="+56 9 1234 5678"
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                </div>
             </div>
 
             <div>
-               <label className="block text-xs font-medium text-[var(--muted)] mb-1">Cargo / Notas</label>
+               <label className="block text-xs font-medium text-[#55607A] mb-1">Cargo / Notas</label>
                <input
                   type="text"
                   value={form.notes}
                   onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                   placeholder="Ej: Analista Contable, Contrato Indefinido"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                />
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-[var(--heading)] cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-sm text-[#0A1A3F] cursor-pointer select-none">
                <input
                   type="checkbox"
                   checked={form.is_active}
                   onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
-                  className="rounded border-[var(--border)] text-blue-600 focus:ring-blue-500"
+                  className="rounded border-[#E2EAFD] text-blue-600 focus:ring-blue-500"
                />
                Trabajador Activo
             </label>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#EFF3FF]">
                <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--heading)] hover:bg-[var(--surface-hover)]"
+                  className="px-4 py-2 text-xs font-bold text-[#55607A] hover:bg-[#EEF3FF] rounded-full transition-colors cursor-pointer"
                >
                   Cancelar
                </button>
                <button
                   type="submit"
                   disabled={saving}
-                  className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="px-5 py-2 bg-[#1F6BFF] text-white text-xs font-bold rounded-full hover:bg-[#1657D7] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                >
                   {saving ? 'Guardando...' : isEdit ? 'Guardar Cambios' : 'Registrar Trabajador'}
                </button>

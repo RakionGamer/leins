@@ -20,45 +20,45 @@ export default function PayrollSlipDetailModal({ isOpen, onClose, entityId, slip
 
    return (
       <Modal
-         open={isOpen}
+         isOpen={isOpen}
          onClose={onClose}
          title={data ? `Detalle: ${data.counterparty_name} (${String(data.period_month).padStart(2, '0')}/${data.period_year})` : 'Detalle de Liquidación'}
-         size="lg"
+         maxWidth="max-w-3xl"
       >
          {loading ? (
-            <div className="py-10 text-center text-sm text-[var(--muted)]">Cargando detalle...</div>
+            <div className="py-10 text-center text-sm text-[#55607A]">Cargando detalle...</div>
          ) : !data ? (
-            <div className="py-10 text-center text-sm text-[var(--muted)]">No se encontró información.</div>
+            <div className="py-10 text-center text-sm text-[#55607A]">No se encontró información.</div>
          ) : (
             <div className="space-y-5">
-               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[var(--surface-hover)]/40 p-3 rounded-xl border border-[var(--border)]">
+               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8FAFF]/40 p-3 rounded-xl border border-[#E2EAFD]">
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Costo Empresa</div>
+                     <div className="text-[11px] text-[#55607A]">Costo Empresa</div>
                      <div className="text-sm font-bold text-blue-600">{clp(data.costo_empresa)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Líquido a Pagar</div>
-                     <div className="text-sm font-bold text-[var(--heading)]">{clp(data.liquido_a_pagar)}</div>
+                     <div className="text-[11px] text-[#55607A]">Líquido a Pagar</div>
+                     <div className="text-sm font-bold text-[#0A1A3F]">{clp(data.liquido_a_pagar)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Pagado en Banco</div>
+                     <div className="text-[11px] text-[#55607A]">Pagado en Banco</div>
                      <div className="text-sm font-bold text-emerald-600">{clp(data.paid_amount)}</div>
                   </div>
                   <div>
-                     <div className="text-[11px] text-[var(--muted)]">Saldo Pendiente</div>
+                     <div className="text-[11px] text-[#55607A]">Saldo Pendiente</div>
                      <div className="text-sm font-bold text-amber-600">{clp(data.remaining_amount)}</div>
                   </div>
                </div>
 
                {/* Asiento Contable */}
                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#55607A] mb-2">
                      Desglose Contable (Asiento #{data.accounting_entry?.entry_number || '-'})
                   </h4>
                   {data.accounting_entry?.items?.length ? (
-                     <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
+                     <div className="overflow-x-auto rounded-lg border border-[#E2EAFD]">
                         <table className="min-w-full text-xs">
-                           <thead className="bg-[var(--surface-hover)] text-[var(--muted)]">
+                           <thead className="bg-[#F8FAFF] text-[#55607A]">
                               <tr>
                                  <th className="px-3 py-2 text-left">Cuenta</th>
                                  <th className="px-3 py-2 text-left">Concepto / Glosa</th>
@@ -66,13 +66,13 @@ export default function PayrollSlipDetailModal({ isOpen, onClose, entityId, slip
                                  <th className="px-3 py-2 text-right">Haber</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-[var(--border)]">
+                           <tbody className="divide-y divide-[#EFF3FF]">
                               {data.accounting_entry.items.map((it) => (
                                  <tr key={it.id}>
-                                    <td className="px-3 py-2 font-mono text-[var(--heading)]">
+                                    <td className="px-3 py-2 font-mono text-[#0A1A3F]">
                                        {it.account?.code} {it.account?.name}
                                     </td>
-                                    <td className="px-3 py-2 text-[var(--heading)]">{it.description}</td>
+                                    <td className="px-3 py-2 text-[#0A1A3F]">{it.description}</td>
                                     <td className="px-3 py-2 text-right font-mono">{Number(it.debit) > 0 ? clp(it.debit) : '-'}</td>
                                     <td className="px-3 py-2 text-right font-mono">{Number(it.credit) > 0 ? clp(it.credit) : '-'}</td>
                                  </tr>
@@ -81,19 +81,19 @@ export default function PayrollSlipDetailModal({ isOpen, onClose, entityId, slip
                         </table>
                      </div>
                   ) : (
-                     <p className="text-xs text-[var(--muted)]">Documento consolidado sin asiento individual directo (centralizado en liquidaciones).</p>
+                     <p className="text-xs text-[#55607A]">Documento consolidado sin asiento individual directo (centralizado en liquidaciones).</p>
                   )}
                </div>
 
                {/* Pagos Conciliados */}
                <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] mb-2">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#55607A] mb-2">
                      Pagos Bancarios Asociados
                   </h4>
                   {data.reconciliations?.length ? (
-                     <div className="overflow-x-auto rounded-lg border border-[var(--border)]">
+                     <div className="overflow-x-auto rounded-lg border border-[#E2EAFD]">
                         <table className="min-w-full text-xs">
-                           <thead className="bg-[var(--surface-hover)] text-[var(--muted)]">
+                           <thead className="bg-[#F8FAFF] text-[#55607A]">
                               <tr>
                                  <th className="px-3 py-2 text-left">Fecha</th>
                                  <th className="px-3 py-2 text-left">Banco</th>
@@ -101,7 +101,7 @@ export default function PayrollSlipDetailModal({ isOpen, onClose, entityId, slip
                                  <th className="px-3 py-2 text-right">Monto Aplicado</th>
                               </tr>
                            </thead>
-                           <tbody className="divide-y divide-[var(--border)]">
+                           <tbody className="divide-y divide-[#EFF3FF]">
                               {data.reconciliations.map((r) => (
                                  <tr key={r.id}>
                                     <td className="px-3 py-2 whitespace-nowrap">{String(r.issued_at).slice(0, 10)}</td>
@@ -114,7 +114,7 @@ export default function PayrollSlipDetailModal({ isOpen, onClose, entityId, slip
                         </table>
                      </div>
                   ) : (
-                     <p className="text-xs text-[var(--muted)]">Aún no hay movimientos bancarios conciliados con este documento.</p>
+                     <p className="text-xs text-[#55607A]">Aún no hay movimientos bancarios conciliados con este documento.</p>
                   )}
                </div>
             </div>

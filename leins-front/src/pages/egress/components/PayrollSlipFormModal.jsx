@@ -134,13 +134,13 @@ export default function PayrollSlipFormModal({
    };
 
    return (
-      <Modal open={isOpen} onClose={onClose} title="Ingresar Liquidación de Sueldo" size="xl">
+      <Modal isOpen={isOpen} onClose={onClose} title="Ingresar Liquidación de Sueldo" maxWidth="max-w-4xl">
          <form onSubmit={handleSubmit} className="space-y-5">
             {/* Cabecera */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[var(--surface-hover)]/40 p-3 rounded-xl border border-[var(--border)]">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#F8FAFF] p-3 rounded-xl border border-[#E2EAFD]">
                <div className="md:col-span-2">
                   <div className="flex items-center justify-between mb-1">
-                     <label className="text-xs font-medium text-[var(--muted)]">Trabajador *</label>
+                     <label className="text-xs font-medium text-[#55607A]">Trabajador *</label>
                      <button
                         type="button"
                         onClick={onOpenNewEmployee}
@@ -153,7 +153,7 @@ export default function PayrollSlipFormModal({
                      required
                      value={employeeId}
                      onChange={(e) => setEmployeeId(e.target.value)}
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)]"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
                   >
                      <option value="">Seleccionar trabajador...</option>
                      {activeEmployees.map((emp) => (
@@ -165,11 +165,11 @@ export default function PayrollSlipFormModal({
                </div>
 
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Mes</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Mes</label>
                   <select
                      value={periodMonth}
                      onChange={(e) => setPeriodMonth(Number(e.target.value))}
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)]"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
                   >
                      {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                         <option key={m} value={m}>
@@ -180,19 +180,19 @@ export default function PayrollSlipFormModal({
                </div>
 
                <div>
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Año</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Año</label>
                   <input
                      type="number"
                      min={2020}
                      max={2035}
                      value={periodYear}
                      onChange={(e) => setPeriodYear(Number(e.target.value))}
-                     className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)]"
+                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
                   />
                </div>
 
                <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Cuenta Contable de Resultado</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Cuenta Contable de Resultado</label>
                   <AccountSelect
                      value={expenseAccountId}
                      onChange={(val) => setExpenseAccountId(val)}
@@ -201,12 +201,12 @@ export default function PayrollSlipFormModal({
                </div>
 
                <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[var(--muted)] mb-1">Centro de Costo (Opcional)</label>
+                  <label className="block text-xs font-medium text-[#55607A] mb-1">Centro de Costo (Opcional)</label>
                   {costCenters.length > 0 ? (
                      <select
                         value={costCenter}
                         onChange={(e) => setCostCenter(e.target.value)}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)]"
+                        className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
                      >
                         <option value="">Sin centro de costo</option>
                         {costCenters.map((cc) => (
@@ -221,7 +221,7 @@ export default function PayrollSlipFormModal({
                         value={costCenter}
                         onChange={(e) => setCostCenter(e.target.value)}
                         placeholder="Ej: Administración, Operaciones"
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--heading)]"
+                        className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
                      />
                   )}
                </div>
@@ -233,14 +233,14 @@ export default function PayrollSlipFormModal({
                   const secConcepts = concepts.filter((c) => c.category === sec.key);
                   if (secConcepts.length === 0) return null;
                   return (
-                     <div key={sec.key} className="rounded-xl border border-[var(--border)] p-3 space-y-2.5 bg-[var(--surface)]">
+                     <div key={sec.key} className="rounded-xl border border-[#E2EAFD] p-3 space-y-2.5 bg-white">
                         <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${sec.badge}`}>
                            {sec.title}
                         </span>
                         <div className="space-y-2">
                            {secConcepts.map((c) => (
                               <div key={c.code} className="flex items-center justify-between gap-2">
-                                 <label className="text-xs text-[var(--heading)] flex-1 truncate" title={c.name}>
+                                 <label className="text-xs text-[#0A1A3F] flex-1 truncate" title={c.name}>
                                     {c.name}
                                  </label>
                                  <input
@@ -255,7 +255,7 @@ export default function PayrollSlipFormModal({
                                        }))
                                     }
                                     placeholder="0"
-                                    className="w-32 text-right rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-sm font-mono text-[var(--heading)] focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-32 text-right rounded-lg border border-[#E2EAFD] bg-white px-2.5 py-1.5 text-sm font-mono text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
                                  />
                               </div>
                            ))}
@@ -266,39 +266,39 @@ export default function PayrollSlipFormModal({
             </div>
 
             {/* Resumen Contable en vivo */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-[var(--border)]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-[#E2EAFD]">
                <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">Total Haberes</div>
-                  <div className="text-sm font-semibold text-[var(--heading)]">{clp(totals.totalHaberes)}</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Total Haberes</div>
+                  <div className="text-sm font-semibold text-[#0A1A3F]">{clp(totals.totalHaberes)}</div>
                </div>
                <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">Previred (Leyes Soc.)</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Previred (Leyes Soc.)</div>
                   <div className="text-sm font-semibold text-violet-600 dark:text-violet-400">{clp(totals.leyesSociales)}</div>
                </div>
                <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">Costo Empresa Total</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Costo Empresa Total</div>
                   <div className="text-base font-bold text-blue-600 dark:text-blue-400">{clp(totals.costoEmpresa)}</div>
                </div>
                <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">Líquido a Pagar (Banco)</div>
+                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Líquido a Pagar (Banco)</div>
                   <div className={`text-base font-bold ${totals.liquido < 0 ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
                      {clp(totals.liquido)}
                   </div>
                </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border)]">
+            <div className="flex justify-end gap-3 pt-4 border-t border-[#EFF3FF]">
                <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-sm rounded-lg border border-[var(--border)] text-[var(--heading)] hover:bg-[var(--surface-hover)]"
+                  className="px-4 py-2 text-xs font-bold text-[#55607A] hover:bg-[#EEF3FF] rounded-full transition-colors cursor-pointer"
                >
                   Cancelar
                </button>
                <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="px-5 py-2 bg-[#1F6BFF] text-white text-xs font-bold rounded-full hover:bg-[#1657D7] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                >
                   {saving ? 'Contabilizando...' : 'Guardar Liquidación'}
                </button>
