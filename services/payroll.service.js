@@ -575,7 +575,7 @@ class PayrollService {
          await accountingService.createEntry(entityId, {
             entry_date: issueDate,
             concept: `Liquidación de Sueldo ${periodoStr} - ${employee.name}`,
-            source_type: "PAYROLL",
+            source_type: "OTHER",
             source_id: doc.id,
             items: entryItems,
             transaction: t,
@@ -696,7 +696,7 @@ class PayrollService {
       const totalAmount = Number(doc.total_amount || 0);
 
       const entry = await models.AccountingEntry.findOne({
-         where: { entity_id: entityId, source_type: "PAYROLL", source_id: doc.id, status: "POSTED" },
+         where: { entity_id: entityId, source_type: "OTHER", source_id: doc.id, status: "POSTED" },
          include: [
             {
                model: models.AccountingEntryItem,
@@ -782,7 +782,7 @@ class PayrollService {
          await models.AccountingEntry.update(
             { status: "ANNULLED" },
             {
-               where: { entity_id: entityId, source_type: "PAYROLL", source_id: doc.id, status: "POSTED" },
+               where: { entity_id: entityId, source_type: "OTHER", source_id: doc.id, status: "POSTED" },
                transaction: t,
             }
          );
