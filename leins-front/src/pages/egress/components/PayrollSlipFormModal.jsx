@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Modal from '../../../components/Modal';
 import AccountSelect from '../../../components/accounting/AccountSelect';
+import CostCenterSelect from '../../../components/accounting/CostCenterSelect';
 import { createPayrollSlip } from '../../../services/payrollApi';
 import { getAccounts, getCostCenters } from '../../../services/accountingApi';
 import { toast } from '../../../components/Toaster';
@@ -28,6 +29,7 @@ export default function PayrollSlipFormModal({
    const [employeeId, setEmployeeId] = useState('');
    const [periodStr, setPeriodStr] = useState(() => toMonthStr(defaultYear, defaultMonth));
    const [expenseAccountId, setExpenseAccountId] = useState('');
+   const [accounts, setAccounts] = useState([]);
    const [costCenter, setCostCenter] = useState('');
    const [costCenters, setCostCenters] = useState([]);
 
@@ -60,16 +62,20 @@ export default function PayrollSlipFormModal({
          sis: '',
       });
 
-      getAccounts(entityId)
+      getAccounts({ entityId })
          .then((res) => {
-            const list = res.items || res.accounts || res || [];
+            const list = Array.isArray(res) ? res : res?.items || res?.accounts || [];
+            setAccounts(list);
             const def = list.find((a) => a.code === '61.04.20') || list.find((a) => a.type === 'GASTOS' && !a.is_title);
             if (def) setExpenseAccountId(String(def.id));
          })
-         .catch(() => {});
+         .catch(() => setAccounts([]));
 
       getCostCenters({ entityId })
-         .then((res) => setCostCenters(res.items || res.costCenters || res || []))
+         .then((res) => {
+            const list = Array.isArray(res) ? res : res?.items || res?.costCenters || [];
+            setCostCenters(list);
+         })
          .catch(() => setCostCenters([]));
    }, [isOpen, entityId, defaultYear, defaultMonth]);
 
@@ -304,33 +310,22 @@ export default function PayrollSlipFormModal({
                      <label className="block text-[11px] font-bold text-[#55607A] mb-1">
                         Centro de Costo / Línea de Negocio
                      </label>
-                     {costCenters.length > 0 ? (
-                        <select
-                           value={costCenter}
-                           onChange={(e) => setCostCenter(e.target.value)}
-                           className={inputCls}
-                        >
-                           <option value="">Sin centro de costo</option>
-                           {costCenters.map((cc) => (
-                              <option key={cc.id} value={cc.code || cc.name}>
-                                 {cc.code ? `${cc.code} - ${cc.name}` : cc.name}
-                              </option>
-                           ))}
-                        </select>
-                     ) : (
-                        <input
-                           type="text"
-                           value={costCenter}
-                           onChange={(e) => setCostCenter(e.target.value)}
-                           placeholder="Ej: Asesoría Legal, Administración"
-                           className={inputCls}
-                        />
-                     )}
+                     <CostCenterSelect
+                        value={costCenter || ''}
+                        onChange={(val) => setCostCenter(val || '')}
+                        entityId={entityId}
+                        costCenters={costCenters}
+                        onCostCentersChange={setCostCenters}
+                        placeholder="Seleccionar Centro de Costo..."
+                     />
                   </div>
 
                   <div>
                      <label className="block text-[11px] font-bold text-[#55607A] mb-1">Cuenta Contable *</label>
                      <AccountSelect
+                        accounts={accounts.filter((a) => !a.is_title && a.is_active !== false)}
+                        allAccounts={accounts}
+                        entityId={entityId}
                         value={expenseAccountId}
                         onChange={(val) => setExpenseAccountId(val)}
                         placeholder="61.04.20 Gastos en Personal"
