@@ -229,7 +229,10 @@ export default function RemunerationsPage() {
                      </button>
                      <button
                         type="button"
-                        onClick={() => setMainTab('by_employee')}
+                        onClick={() => {
+                           setMainTab('by_employee');
+                           setPeriodMode('all');
+                        }}
                         className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
                            mainTab === 'by_employee'
                               ? 'bg-white text-[#0A1A3F] shadow-xs'
@@ -423,9 +426,9 @@ export default function RemunerationsPage() {
                   </h2>
                   <p className="text-xs text-[#55607A] mt-0.5">
                      {mainTab === 'slips'
-                        ? `${slips.length} registros encontrados`
+                        ? `${slips.length} registros encontrados (${periodMode === 'all' ? 'todos los meses' : monthFilter})`
                         : mainTab === 'by_employee'
-                        ? `${byEmployeeRows.length} trabajadores`
+                        ? `${byEmployeeRows.length} trabajadores (${periodMode === 'all' ? 'histórico acumulado' : `período ${monthFilter}`})`
                         : `${employees.length} trabajadores registrados`}
                   </p>
                </div>
