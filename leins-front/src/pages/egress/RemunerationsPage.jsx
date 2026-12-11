@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useEntityRequired } from '../../hooks/useEntityRequired';
 import {
-   getPayrollConcepts,
    listPayrollEmployees,
    deletePayrollEmployee,
    listPayrollSlips,
@@ -36,10 +35,11 @@ const currentMonthStr = () => {
 export default function RemunerationsPage() {
    const { entityId } = useEntityRequired();
 
-   const [mainTab, setMainTab] = useState('slips'); // 'slips' | 'by_employee' | 'employees'
+   // Tabs principales estilo Chipax: Remuneraciones | Previred | Por trabajador | Trabajadores
+   const [mainTab, setMainTab] = useState('remunerations');
+   const [subFilter, setSubFilter] = useState('all'); // 'all' | 'pending' | 'paid'
    const [monthFilter, setMonthFilter] = useState(currentMonthStr);
-   const [periodMode, setPeriodMode] = useState('month'); // 'month' | 'all'
-   const [statusFilter, setStatusFilter] = useState('');
+   const [periodMode, setPeriodMode] = useState('all'); // 'all' por defecto para no ocultar meses anteriores
    const [search, setSearch] = useState('');
 
    const [loading, setLoading] = useState(false);
@@ -53,7 +53,6 @@ export default function RemunerationsPage() {
       total_pendiente: 0,
    });
    const [employees, setEmployees] = useState([]);
-   const [concepts, setConcepts] = useState([]);
 
    // Modals
    const [slipFormOpen, setSlipFormOpen] = useState(false);
@@ -73,15 +72,13 @@ export default function RemunerationsPage() {
       if (!entityId) return;
       setLoading(true);
       try {
-         const [slipsRes, empRes, conceptsRes] = await Promise.all([
+         const [slipsRes, empRes] = await Promise.all([
             listPayrollSlips(entityId, {
                period_year: filterYear,
                period_month: filterMonth,
-               status: statusFilter || undefined,
                q: search.trim() || undefined,
             }),
             listPayrollEmployees(entityId),
-            concepts.length ? Promise.resolve({ items: concepts }) : getPayrollConcepts(entityId),
          ]);
          setSlips(slipsRes.items || []);
          setKpis(
@@ -95,13 +92,12 @@ export default function RemunerationsPage() {
             }
          );
          setEmployees(empRes.items || []);
-         if (!concepts.length) setConcepts(conceptsRes.items || []);
       } catch (err) {
          toast.error(err.message || 'Error al cargar remuneraciones');
       } finally {
          setLoading(false);
       }
-   }, [entityId, filterYear, filterMonth, statusFilter, search, concepts.length]);
+   }, [entityId, filterYear, filterMonth, search]);
 
    useEffect(() => {
       loadData();
@@ -109,10 +105,25 @@ export default function RemunerationsPage() {
 
    const handleClearFilters = () => {
       setSearch('');
-      setStatusFilter('');
-      setPeriodMode('month');
+      setSubFilter('all');
+      setPeriodMode('all');
       setMonthFilter(currentMonthStr());
    };
+
+   const remunerationsOnly = useMemo(() => slips.filter((s) => !s.is_previred), [slips]);
+   const previredOnly = useMemo(() => slips.filter((s) => s.is_previred), [slips]);
+
+   const activeListBase = mainTab === 'previred' ? previredOnly : remunerationsOnly;
+   const pendingCount = useMemo(
+      () => activeListBase.filter((s) => s.payment_status !== 'PAID').length,
+      [activeListBase]
+   );
+
+   const displayedDocs = useMemo(() => {
+      if (subFilter === 'pending') return activeListBase.filter((s) => s.payment_status !== 'PAID');
+      if (subFilter === 'paid') return activeListBase.filter((s) => s.payment_status === 'PAID');
+      return activeListBase;
+   }, [activeListBase, subFilter]);
 
    // Agrupación sub-auxiliar por trabajador
    const byEmployeeRows = useMemo(() => {
@@ -127,8 +138,7 @@ export default function RemunerationsPage() {
             pendiente: 0,
          });
       }
-      for (const s of slips) {
-         if (s.is_previred) continue;
+      for (const s of remunerationsOnly) {
          const existing = map.get(s.counterparty_rut) || {
             employee: { id: null, rut: s.counterparty_rut, name: s.counterparty_name, is_active: true },
             count: 0,
@@ -149,7 +159,7 @@ export default function RemunerationsPage() {
          const q = search.trim().toLowerCase();
          return r.employee.name?.toLowerCase().includes(q) || r.employee.rut?.toLowerCase().includes(q);
       });
-   }, [employees, slips, search]);
+   }, [employees, remunerationsOnly, search]);
 
    const handleDeleteSlip = async (slip) => {
       if (
@@ -206,37 +216,39 @@ export default function RemunerationsPage() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                <div>
                   <h1 className="text-3xl font-black font-nunito text-[#0A1A3F] tracking-tight">
-                     Remuneraciones (liquidaciones)
+                     Remuneraciones
                   </h1>
                   <p className="text-xs text-[#55607A] font-normal mt-1">
-                     Liquidaciones de sueldo, sub-auxiliar por trabajador, Previred automático y conciliación de pagos.
+                     Liquidaciones de sueldo, Previred automático, sub-auxiliar por trabajador y conciliación de pagos.
                   </p>
                </div>
 
-               {/* Pestañas superiores y Botones */}
+               {/* Pestañas superiores estilo Chipax + Leins */}
                <div className="flex flex-wrap items-center gap-2.5">
                   <div className="inline-flex p-1 bg-[#EEF3FF] rounded-full items-center gap-1">
                      <button
                         type="button"
-                        onClick={() => setMainTab('slips')}
+                        onClick={() => { setMainTab('remunerations'); setSubFilter('all'); }}
                         className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                           mainTab === 'slips'
-                              ? 'bg-white text-[#0A1A3F] shadow-xs'
-                              : 'text-[#55607A] hover:text-[#0A1A3F]'
+                           mainTab === 'remunerations' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
                         }`}
                      >
-                        Liquidaciones y Previred
+                        Remuneraciones
                      </button>
                      <button
                         type="button"
-                        onClick={() => {
-                           setMainTab('by_employee');
-                           setPeriodMode('all');
-                        }}
+                        onClick={() => { setMainTab('previred'); setSubFilter('all'); }}
                         className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                           mainTab === 'by_employee'
-                              ? 'bg-white text-[#0A1A3F] shadow-xs'
-                              : 'text-[#55607A] hover:text-[#0A1A3F]'
+                           mainTab === 'previred' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
+                        }`}
+                     >
+                        Previred ({previredOnly.length})
+                     </button>
+                     <button
+                        type="button"
+                        onClick={() => setMainTab('by_employee')}
+                        className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                           mainTab === 'by_employee' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
                         }`}
                      >
                         Por trabajador
@@ -245,9 +257,7 @@ export default function RemunerationsPage() {
                         type="button"
                         onClick={() => setMainTab('employees')}
                         className={`px-4 py-1.5 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                           mainTab === 'employees'
-                              ? 'bg-white text-[#0A1A3F] shadow-xs'
-                              : 'text-[#55607A] hover:text-[#0A1A3F]'
+                           mainTab === 'employees' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
                         }`}
                      >
                         Trabajadores ({employees.length})
@@ -272,7 +282,7 @@ export default function RemunerationsPage() {
                      className="rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white font-black text-xs px-5 py-2 transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
                   >
                      <MasIcon className="w-3.5 h-3.5 stroke-white" />
-                     <span>Nueva liquidación</span>
+                     <span>Agregar remuneración</span>
                   </button>
                </div>
             </div>
@@ -302,17 +312,6 @@ export default function RemunerationsPage() {
                      <div className="inline-flex p-0.5 bg-[#EEF3FF] rounded-full items-center gap-0.5">
                         <button
                            type="button"
-                           onClick={() => setPeriodMode('month')}
-                           className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
-                              periodMode === 'month'
-                                 ? 'bg-white text-[#0A1A3F] shadow-xs'
-                                 : 'text-[#55607A] hover:text-[#0A1A3F]'
-                           }`}
-                        >
-                           Por mes
-                        </button>
-                        <button
-                           type="button"
                            onClick={() => setPeriodMode('all')}
                            className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
                               periodMode === 'all'
@@ -321,6 +320,17 @@ export default function RemunerationsPage() {
                            }`}
                         >
                            Todos los meses
+                        </button>
+                        <button
+                           type="button"
+                           onClick={() => setPeriodMode('month')}
+                           className={`px-3 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                              periodMode === 'month'
+                                 ? 'bg-white text-[#0A1A3F] shadow-xs'
+                                 : 'text-[#55607A] hover:text-[#0A1A3F]'
+                           }`}
+                        >
+                           Por mes
                         </button>
                      </div>
                   )}
@@ -338,15 +348,15 @@ export default function RemunerationsPage() {
                   />
                </div>
 
-               <div className="space-y-1 lg:col-span-5">
+               <div className="space-y-1 lg:col-span-6">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">
-                     Trabajador (RUT o Nombre)
+                     Empleado (RUT o Nombre)
                   </label>
                   <input
                      type="text"
                      value={search}
                      onChange={(e) => setSearch(e.target.value)}
-                     placeholder="Ej: 12.345.678-9 o Juan Pérez"
+                     placeholder="Ej: 12.345.678-9 o Tony Stark"
                      className="w-full h-10 px-3 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] focus:outline-none focus:border-[#1F6BFF]"
                   />
                </div>
@@ -360,22 +370,6 @@ export default function RemunerationsPage() {
                         onChange={(e) => setMonthFilter(e.target.value)}
                         className="w-full h-10 px-3 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] focus:outline-none focus:border-[#1F6BFF]"
                      />
-                  </div>
-               )}
-
-               {mainTab === 'slips' && (
-                  <div className="space-y-1 lg:col-span-3">
-                     <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Estado de Pago</label>
-                     <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="w-full h-10 px-3 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] focus:outline-none focus:border-[#1F6BFF] cursor-pointer"
-                     >
-                        <option value="">Todos los estados</option>
-                        <option value="PENDING">Pendiente</option>
-                        <option value="PARTIAL">Parcial</option>
-                        <option value="PAID">Pagado</option>
-                     </select>
                   </div>
                )}
             </div>
@@ -392,7 +386,7 @@ export default function RemunerationsPage() {
                </div>
             </div>
             <div className="bg-white rounded-2xl border border-[#E2EAFD] p-5 shadow-xs">
-               <div className="text-xs font-bold text-[#55607A]">Líquido a Pagar</div>
+               <div className="text-xs font-bold text-[#55607A]">Monto Líquido Total</div>
                <div className="text-2xl font-black font-nunito text-[#0A1A3F] mt-1 tabular-nums">
                   {clp(kpis.total_liquido)}
                </div>
@@ -404,7 +398,7 @@ export default function RemunerationsPage() {
                </div>
             </div>
             <div className="bg-white rounded-2xl border border-[#E2EAFD] p-5 shadow-xs">
-               <div className="text-xs font-bold text-[#55607A]">Saldo Pendiente</div>
+               <div className="text-xs font-bold text-[#55607A]">Por Pagar</div>
                <div className="text-2xl font-black font-nunito text-amber-600 mt-1 tabular-nums">
                   {clp(kpis.total_pendiente)}
                </div>
@@ -412,136 +406,185 @@ export default function RemunerationsPage() {
          </div>
 
          {/* ========================================================
-             4. TABLA PRINCIPAL
+             4. TABLA PRINCIPAL ESTILO CHIPAX + LEINS
              ======================================================== */}
          <div className="bg-white rounded-2xl border border-[#E2EAFD] p-6 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-               <div>
-                  <h2 className="text-base font-bold font-nunito text-[#0A1A3F]">
-                     {mainTab === 'slips'
-                        ? 'Liquidaciones y Previred'
-                        : mainTab === 'by_employee'
-                        ? 'Resumen Sub-Auxiliar por Trabajador'
-                        : 'Maestro de Trabajadores'}
-                  </h2>
-                  <p className="text-xs text-[#55607A] mt-0.5">
-                     {mainTab === 'slips'
-                        ? `${slips.length} registros encontrados (${periodMode === 'all' ? 'todos los meses' : monthFilter})`
-                        : mainTab === 'by_employee'
-                        ? `${byEmployeeRows.length} trabajadores (${periodMode === 'all' ? 'histórico acumulado' : `período ${monthFilter}`})`
-                        : `${employees.length} trabajadores registrados`}
+            {/* Sub-filtros Todas | Por pagar (N) | Pagadas */}
+            {(mainTab === 'remunerations' || mainTab === 'previred') && (
+               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EFF3FF] pb-3">
+                  <div className="inline-flex p-0.5 bg-[#EEF3FF] rounded-full items-center gap-0.5">
+                     <button
+                        type="button"
+                        onClick={() => setSubFilter('all')}
+                        className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                           subFilter === 'all' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
+                        }`}
+                     >
+                        Todas ({activeListBase.length})
+                     </button>
+                     <button
+                        type="button"
+                        onClick={() => setSubFilter('pending')}
+                        className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                           subFilter === 'pending' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
+                        }`}
+                     >
+                        <span>Por pagar</span>
+                        {pendingCount > 0 && (
+                           <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black">
+                              {pendingCount}
+                           </span>
+                        )}
+                     </button>
+                     <button
+                        type="button"
+                        onClick={() => setSubFilter('paid')}
+                        className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                           subFilter === 'paid' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
+                        }`}
+                     >
+                        Pagadas
+                     </button>
+                  </div>
+
+                  <p className="text-xs text-[#55607A]">
+                     {displayedDocs.length} {mainTab === 'previred' ? 'planillas Previred' : 'remuneraciones'}
                   </p>
                </div>
-            </div>
+            )}
 
             {loading ? (
                <div className="py-12 text-center text-[#1F6BFF] font-semibold text-xs animate-pulse">
                   Cargando información...
                </div>
-            ) : mainTab === 'slips' ? (
+            ) : mainTab === 'remunerations' || mainTab === 'previred' ? (
                <div className="overflow-x-auto">
                   <table className="min-w-full text-left">
                      <thead>
                         <tr className="border-b border-[#E2EAFD] text-xs font-bold text-[#55607A]">
-                           <th className="py-3 px-3">Período</th>
-                           <th className="py-3 px-3 text-center">Tipo</th>
-                           <th className="py-3 px-3">Trabajador / Entidad</th>
-                           <th className="py-3 px-3 text-right">Costo Empresa</th>
-                           <th className="py-3 px-3 text-right">Leyes Soc.</th>
-                           <th className="py-3 px-3 text-right">Por Pagar</th>
-                           <th className="py-3 px-3 text-right">Pagado</th>
-                           <th className="py-3 px-3 text-right">Saldo</th>
-                           <th className="py-3 px-3 text-center">Pago</th>
+                           <th className="py-3 px-3">Folio</th>
+                           <th className="py-3 px-3">Clasificación</th>
+                           <th className="py-3 px-3">{mainTab === 'previred' ? 'Entidad' : 'Empleado'}</th>
+                           {mainTab === 'remunerations' && <th className="py-3 px-3 text-right">Costo Empresa</th>}
+                           <th className="py-3 px-3 text-right">
+                              {mainTab === 'previred' ? 'Total Leyes Soc.' : 'Monto Líquido'}
+                           </th>
+                           <th className="py-3 px-3 text-right">Estado / Pago</th>
                            <th className="py-3 px-3 text-right">Acciones</th>
                         </tr>
                      </thead>
                      <tbody className="divide-y divide-[#EFF3FF]">
-                        {slips.length === 0 ? (
+                        {displayedDocs.length === 0 ? (
                            <tr>
-                              <td colSpan={10} className="py-12 text-center text-xs text-[#8E9BB5] italic">
-                                 No hay liquidaciones registradas para este período. Usa &quot;Nueva liquidación&quot; para comenzar.
+                              <td colSpan={mainTab === 'previred' ? 6 : 7} className="py-12 text-center text-xs text-[#8E9BB5] italic">
+                                 No hay registros para mostrar.
                               </td>
                            </tr>
                         ) : (
-                           slips.map((s) => (
-                              <tr key={s.id} className="hover:bg-[#F8FAFF] transition-colors">
-                                 <td className="py-3.5 px-3 text-xs font-medium text-[#0A1A3F] tabular-nums whitespace-nowrap">
-                                    {String(s.period_month).padStart(2, '0')}/{s.period_year}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                                    <span
-                                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                          s.is_previred
-                                             ? 'bg-violet-100 text-violet-700'
-                                             : 'bg-teal-100 text-teal-700'
-                                       }`}
-                                    >
-                                       {s.is_previred ? 'PRV 2002' : 'LIQ 2001'}
-                                    </span>
-                                 </td>
-                                 <td className="py-3.5 px-3">
-                                    <div className="text-xs font-bold text-[#0A1A3F]">{s.counterparty_name}</div>
-                                    <div className="text-[11px] text-[#8E9BB5] font-mono">{s.counterparty_rut}</div>
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right text-xs font-medium text-[#0A1A3F] tabular-nums">
-                                    {s.is_previred ? '—' : clp(s.costo_empresa)}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right text-xs text-[#55607A] tabular-nums">
-                                    {s.is_previred ? clp(s.liquido_a_pagar) : clp(s.leyes_sociales)}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right text-xs font-bold text-[#0A1A3F] tabular-nums">
-                                    {clp(s.liquido_a_pagar)}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right text-xs font-semibold text-emerald-600 tabular-nums">
-                                    {clp(s.paid_amount)}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right text-xs font-semibold text-amber-600 tabular-nums">
-                                    {clp(s.remaining_amount)}
-                                 </td>
-                                 <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                                    <span
-                                       className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                          s.payment_status === 'PAID'
-                                             ? 'bg-emerald-100 text-emerald-700'
-                                             : s.payment_status === 'PARTIAL'
-                                             ? 'bg-amber-100 text-amber-700'
-                                             : 'bg-[#EEF3FF] text-[#55607A]'
-                                       }`}
-                                    >
-                                       {s.payment_status === 'PAID' ? 'Pagado' : s.payment_status === 'PARTIAL' ? 'Parcial' : 'Pendiente'}
-                                    </span>
-                                 </td>
-                                 <td className="py-3.5 px-3 text-right whitespace-nowrap">
-                                    <div className="inline-flex items-center gap-1.5">
-                                       <button
-                                          type="button"
-                                          onClick={() => openReconcile(s)}
-                                          className="px-3 py-1 text-[11px] font-bold rounded-full bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE7FF] transition-colors cursor-pointer"
+                           displayedDocs.map((s) => {
+                              const periodTag = `${s.period_year}-${String(s.period_month).padStart(2, '0')}`;
+                              return (
+                                 <tr key={s.id} className="hover:bg-[#F8FAFF] transition-colors">
+                                    {/* Folio pill estilo Chipax */}
+                                    <td className="py-3.5 px-3 whitespace-nowrap">
+                                       <span
+                                          className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-black tracking-wide ${
+                                             s.is_previred
+                                                ? 'bg-violet-600 text-white'
+                                                : 'bg-indigo-600 text-white'
+                                          }`}
                                        >
-                                          {s.remaining_amount > 0 ? 'Asignar Pago' : 'Pagos'}
-                                       </button>
-                                       <button
-                                          type="button"
-                                          onClick={() => setDetailSlipId(s.id)}
-                                          title="Ver detalle y asiento"
-                                          className="p-1.5 rounded-full text-[#55607A] hover:text-[#1F6BFF] hover:bg-[#EEF3FF] cursor-pointer"
-                                       >
-                                          <EyeIcon className="w-4 h-4" />
-                                       </button>
-                                       {!s.is_previred && (
+                                          {s.is_previred ? `PRV · ${periodTag}` : `REM · ${periodTag}`}
+                                       </span>
+                                    </td>
+
+                                    {/* Clasificación: período + centro costo / cuenta */}
+                                    <td className="py-3.5 px-3">
+                                       <div className="flex flex-wrap items-center gap-1.5">
+                                          <span className="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-bold">
+                                             {periodTag}
+                                          </span>
+                                          <span className="text-xs text-[#0A1A3F] font-medium">
+                                             {s.cost_center ? `${s.cost_center} / ` : ''}
+                                             <span className="font-bold">
+                                                {s.expense_account_name || (s.is_previred ? 'Cotizaciones Previsionales' : 'Gastos en Personal')}
+                                             </span>
+                                          </span>
+                                       </div>
+                                    </td>
+
+                                    {/* Empleado */}
+                                    <td className="py-3.5 px-3">
+                                       <div className="text-xs font-bold text-[#0A1A3F]">{s.counterparty_name}</div>
+                                       <div className="text-[11px] text-[#8E9BB5] font-mono">{s.counterparty_rut}</div>
+                                    </td>
+
+                                    {/* Costo Empresa */}
+                                    {mainTab === 'remunerations' && (
+                                       <td className="py-3.5 px-3 text-right text-xs font-medium text-[#0A1A3F] tabular-nums">
+                                          {clp(s.costo_empresa)}
+                                       </td>
+                                    )}
+
+                                    {/* Monto Líquido */}
+                                    <td className="py-3.5 px-3 text-right text-xs font-black text-[#0A1A3F] tabular-nums">
+                                       {clp(s.liquido_a_pagar)}
+                                    </td>
+
+                                    {/* Estado / Asignar Pago */}
+                                    <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                                       <div className="inline-flex flex-col items-end gap-1">
+                                          {s.remaining_amount > 0 ? (
+                                             <>
+                                                <span className="text-[11px] font-semibold text-[#55607A] tabular-nums">
+                                                   {clp(s.remaining_amount)} por pagar
+                                                </span>
+                                                <button
+                                                   type="button"
+                                                   onClick={() => openReconcile(s)}
+                                                   className="px-3.5 py-1 text-[11px] font-bold rounded-full bg-[#1F6BFF] text-white hover:bg-[#1657D7] shadow-xs transition-colors cursor-pointer"
+                                                >
+                                                   Asignar Pago
+                                                </button>
+                                             </>
+                                          ) : (
+                                             <button
+                                                type="button"
+                                                onClick={() => openReconcile(s)}
+                                                className="px-3 py-1 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors cursor-pointer"
+                                             >
+                                                Pagado ({clp(s.paid_amount)})
+                                             </button>
+                                          )}
+                                       </div>
+                                    </td>
+
+                                    {/* Acciones */}
+                                    <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                                       <div className="inline-flex items-center gap-1">
                                           <button
                                              type="button"
-                                             onClick={() => handleDeleteSlip(s)}
-                                             title="Eliminar liquidación"
-                                             className="p-1.5 rounded-full text-rose-500 hover:bg-rose-50 cursor-pointer"
+                                             onClick={() => setDetailSlipId(s.id)}
+                                             title="Ver detalle y asiento contable"
+                                             className="p-1.5 rounded-full text-[#55607A] hover:text-[#1F6BFF] hover:bg-[#EEF3FF] cursor-pointer"
                                           >
-                                             <TrashIcon className="w-4 h-4" />
+                                             <EyeIcon className="w-4 h-4" />
                                           </button>
-                                       )}
-                                    </div>
-                                 </td>
-                              </tr>
-                           ))
+                                          {!s.is_previred && (
+                                             <button
+                                                type="button"
+                                                onClick={() => handleDeleteSlip(s)}
+                                                title="Eliminar liquidación"
+                                                className="p-1.5 rounded-full text-rose-500 hover:bg-rose-50 cursor-pointer"
+                                             >
+                                                <TrashIcon className="w-4 h-4" />
+                                             </button>
+                                          )}
+                                       </div>
+                                    </td>
+                                 </tr>
+                              );
+                           })
                         )}
                      </tbody>
                   </table>
@@ -690,7 +733,6 @@ export default function RemunerationsPage() {
             onClose={() => setSlipFormOpen(false)}
             entityId={entityId}
             employees={employees}
-            concepts={concepts}
             defaultYear={filterYear}
             defaultMonth={filterMonth}
             onOpenNewEmployee={() => {

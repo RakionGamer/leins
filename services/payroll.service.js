@@ -234,6 +234,57 @@ class PayrollService {
    // =========================================================================
    // --- Liquidaciones de Sueldo y Previred Automático ---
    // =========================================================================
+   #computeDirectChipaxTotals(payload) {
+      const round = (n) => Math.round((Number(n) || 0) * 100) / 100;
+      const liquidoAPagar = round(payload.liquido_a_recibir);
+      const afp = round(payload.afp);
+      const salud = round(payload.salud);
+      const cesantiaTrab = round(payload.cesantia_trabajador);
+      const impuestoUnico = round(payload.impuesto_unico);
+      const cesantiaEmp = round(payload.cesantia_empleador);
+      const sis = round(payload.sis);
+      const mutual = round(payload.mutual);
+
+      const totalDescuentosLegales = round(afp + salud + cesantiaTrab);
+      const totalAportesPatronales = round(cesantiaEmp + sis + mutual);
+      const totalHaberes = round(liquidoAPagar + totalDescuentosLegales + impuestoUnico);
+      const totalLeyesSociales = round(totalDescuentosLegales + totalAportesPatronales);
+      const costoEmpresa = round(totalHaberes + totalAportesPatronales);
+
+      if (costoEmpresa <= 0) {
+         throw boom.badRequest("Ingresa un Líquido a Recibir o montos válidos mayores a $0.");
+      }
+
+      const items = [];
+      if (totalHaberes > 0) {
+         items.push({ concept_code: "SUELDO_BASE", label: "Remuneraciones (Sueldo Bruto)", category: "HABER_IMPONIBLE", bucket: "GASTO", amount: totalHaberes });
+      }
+      if (cesantiaEmp > 0) {
+         items.push({ concept_code: "CESANTIA_EMP", label: "Cesantía Empleador (AP)", category: "APORTE_PATRONAL", bucket: "PREVISIONAL", amount: cesantiaEmp });
+      }
+      if (sis > 0) {
+         items.push({ concept_code: "SIS", label: "Seguro Invalidez SIS (AP)", category: "APORTE_PATRONAL", bucket: "PREVISIONAL", amount: sis });
+      }
+      if (mutual > 0) {
+         items.push({ concept_code: "MUTUAL", label: "Mutual (AP)", category: "APORTE_PATRONAL", bucket: "PREVISIONAL", amount: mutual });
+      }
+
+      return {
+         items,
+         totalHaberesImponibles: totalHaberes,
+         totalHaberesNoImponibles: 0,
+         totalHaberes,
+         totalDescuentosLegales,
+         totalImpuestoUnico: impuestoUnico,
+         totalAnticipos: 0,
+         totalOtrosDescuentos: 0,
+         totalAportesPatronales,
+         totalLeyesSociales,
+         liquidoAPagar,
+         costoEmpresa,
+      };
+   }
+
    #computeSlipTotals(items = []) {
       let totalHaberesImponibles = 0;
       let totalHaberesNoImponibles = 0;
@@ -410,7 +461,9 @@ class PayrollService {
       const issueDate = payload.issue_date || getLastDayOfMonth(periodYear, periodMonth);
       const defaultCostCenter = payload.cost_center ? String(payload.cost_center).trim() : null;
 
-      const calc = this.#computeSlipTotals(payload.items);
+      const calc = payload.items && payload.items.length > 0
+         ? this.#computeSlipTotals(payload.items)
+         : this.#computeDirectChipaxTotals(payload);
 
       const accountingService = new AccountingService();
       await accountingService.ensureDefaultPlan(entityId);
@@ -618,9 +671,12 @@ class PayrollService {
       const sql = `
          SELECT
             d.*,
+            aa.code AS expense_account_code,
+            aa.name AS expense_account_name,
             COALESCE(p.paid_amount, 0) AS paid_amount,
             GREATEST(d.total_amount - COALESCE(p.paid_amount, 0), 0) AS remaining_amount
          FROM entity_sii_documents d
+         LEFT JOIN accounting_accounts aa ON aa.id = d.accounting_account_id
          LEFT JOIN (
             SELECT entity_sii_document_id, SUM(amount_applied) AS paid_amount
             FROM bank_transaction_documents
@@ -650,6 +706,9 @@ class PayrollService {
             period_year: r.period_year,
             period_month: r.period_month,
             cost_center: r.nce_nde_reference || null,
+            expense_account_id: r.accounting_account_id || null,
+            expense_account_code: r.expense_account_code || null,
+            expense_account_name: r.expense_account_name || null,
             liquido_a_pagar: totalAmount,
             costo_empresa: Number(r.amount_net || totalAmount),
             leyes_sociales: Number(r.amount_tax_no_credit || 0),

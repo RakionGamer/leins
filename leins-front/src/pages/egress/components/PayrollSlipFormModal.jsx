@@ -4,46 +4,61 @@ import AccountSelect from '../../../components/accounting/AccountSelect';
 import { createPayrollSlip } from '../../../services/payrollApi';
 import { getAccounts, getCostCenters } from '../../../services/accountingApi';
 import { toast } from '../../../components/Toaster';
-import { PlusIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, DocumentTextIcon, TagIcon } from '@heroicons/react/24/outline';
 
 const clp = (v) =>
    new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(Number(v || 0));
 
-const SECTIONS = [
-   { key: 'HABER_IMPONIBLE', title: 'Haberes Imponibles', badge: 'text-emerald-700 bg-emerald-50 dark:bg-emerald-500/10 dark:text-emerald-300' },
-   { key: 'HABER_NO_IMPONIBLE', title: 'Haberes No Imponibles', badge: 'text-teal-700 bg-teal-50 dark:bg-teal-500/10 dark:text-teal-300' },
-   { key: 'DESCUENTO_LEGAL', title: 'Descuentos Legales (Previred)', badge: 'text-amber-700 bg-amber-50 dark:bg-amber-500/10 dark:text-amber-300' },
-   { key: 'IMPUESTO_UNICO', title: 'Impuesto Único (F29)', badge: 'text-rose-700 bg-rose-50 dark:bg-rose-500/10 dark:text-rose-300' },
-   { key: 'OTRO_DESCUENTO', title: 'Anticipos y Otros Descuentos', badge: 'text-slate-700 bg-slate-100 dark:bg-slate-700/40 dark:text-slate-300' },
-   { key: 'APORTE_PATRONAL', title: 'Aportes Patronales (Costo Empresa + Previred)', badge: 'text-violet-700 bg-violet-50 dark:bg-violet-500/10 dark:text-violet-300' },
-];
+const toMonthStr = (year, month) => {
+   const y = year || new Date().getFullYear();
+   const m = month || new Date().getMonth() + 1;
+   return `${y}-${String(m).padStart(2, '0')}`;
+};
 
 export default function PayrollSlipFormModal({
    isOpen,
    onClose,
    entityId,
    employees = [],
-   concepts = [],
    defaultYear,
    defaultMonth,
    onOpenNewEmployee,
    onSaved,
 }) {
    const [employeeId, setEmployeeId] = useState('');
-   const [periodYear, setPeriodYear] = useState(defaultYear || new Date().getFullYear());
-   const [periodMonth, setPeriodMonth] = useState(defaultMonth || new Date().getMonth() + 1);
+   const [periodStr, setPeriodStr] = useState(() => toMonthStr(defaultYear, defaultMonth));
    const [expenseAccountId, setExpenseAccountId] = useState('');
    const [costCenter, setCostCenter] = useState('');
    const [costCenters, setCostCenters] = useState([]);
-   const [amounts, setAmounts] = useState({});
+
+   // Campos directos estilo Chipax
+   const [fields, setFields] = useState({
+      cesantia_trabajador: '',
+      cesantia_empleador: '',
+      impuesto_unico: '',
+      salud: '',
+      liquido_a_recibir: '',
+      mutual: '',
+      afp: '',
+      sis: '',
+   });
+
    const [saving, setSaving] = useState(false);
 
    useEffect(() => {
       if (!isOpen || !entityId) return;
-      setPeriodYear(defaultYear || new Date().getFullYear());
-      setPeriodMonth(defaultMonth || new Date().getMonth() + 1);
-      setAmounts({});
+      setPeriodStr(toMonthStr(defaultYear, defaultMonth));
       setCostCenter('');
+      setFields({
+         cesantia_trabajador: '',
+         cesantia_empleador: '',
+         impuesto_unico: '',
+         salud: '',
+         liquido_a_recibir: '',
+         mutual: '',
+         afp: '',
+         sis: '',
+      });
 
       getAccounts(entityId)
          .then((res) => {
@@ -61,233 +76,286 @@ export default function PayrollSlipFormModal({
    const activeEmployees = useMemo(() => employees.filter((e) => e.is_active !== false), [employees]);
 
    const totals = useMemo(() => {
-      let habImp = 0;
-      let habNoImp = 0;
-      let descLeg = 0;
-      let impUnico = 0;
-      let otrosDesc = 0;
-      let aportePat = 0;
+      const n = (v) => Math.max(0, Number(v) || 0);
+      const liquido = n(fields.liquido_a_recibir);
+      const afp = n(fields.afp);
+      const salud = n(fields.salud);
+      const cesTrab = n(fields.cesantia_trabajador);
+      const impUnico = n(fields.impuesto_unico);
+      const cesEmp = n(fields.cesantia_empleador);
+      const sis = n(fields.sis);
+      const mutual = n(fields.mutual);
 
-      for (const c of concepts) {
-         const val = Number(amounts[c.code] || 0);
-         if (val <= 0) continue;
-         if (c.category === 'HABER_IMPONIBLE') habImp += val;
-         else if (c.category === 'HABER_NO_IMPONIBLE') habNoImp += val;
-         else if (c.category === 'DESCUENTO_LEGAL') descLeg += val;
-         else if (c.category === 'IMPUESTO_UNICO') impUnico += val;
-         else if (c.category === 'OTRO_DESCUENTO') otrosDesc += val;
-         else if (c.category === 'APORTE_PATRONAL') aportePat += val;
-      }
+      const leyesSociales = afp + salud + cesTrab + cesEmp + sis + mutual;
+      const costoEmpresa = liquido + leyesSociales + impUnico;
+      return { liquido, leyesSociales, impUnico, costoEmpresa };
+   }, [fields]);
 
-      const totalHaberes = habImp + habNoImp;
-      const totalDescuentos = descLeg + impUnico + otrosDesc;
-      const liquido = totalHaberes - totalDescuentos;
-      const leyesSociales = descLeg + aportePat;
-      const costoEmpresa = totalHaberes + aportePat;
-
-      return { totalHaberes, descLeg, impUnico, otrosDesc, aportePat, liquido, leyesSociales, costoEmpresa };
-   }, [concepts, amounts]);
+   const setField = (key, value) => setFields((prev) => ({ ...prev, [key]: value }));
 
    const handleSubmit = async (e) => {
       e.preventDefault();
       if (!employeeId) {
-         toast.error('Selecciona un trabajador');
+         toast.error('Selecciona un empleado');
+         return;
+      }
+      if (!periodStr) {
+         toast.error('Selecciona un período');
          return;
       }
       if (totals.costoEmpresa <= 0) {
-         toast.error('Ingresa al menos un haber mayor a $0');
-         return;
-      }
-      if (totals.liquido < 0) {
-         toast.error('El líquido a pagar no puede ser negativo');
+         toast.error('Ingresa el Líquido a Recibir mayor a $0');
          return;
       }
 
-      const items = concepts
-         .map((c) => ({
-            concept_code: c.code,
-            label: c.name,
-            category: c.category,
-            bucket: c.bucket,
-            amount: Number(amounts[c.code] || 0),
-         }))
-         .filter((it) => it.amount > 0);
-
+      const [yStr, mStr] = periodStr.split('-');
       setSaving(true);
       try {
          const res = await createPayrollSlip(entityId, {
             employee_contact_id: Number(employeeId),
-            period_year: Number(periodYear),
-            period_month: Number(periodMonth),
+            period_year: Number(yStr),
+            period_month: Number(mStr),
             expense_account_id: expenseAccountId ? Number(expenseAccountId) : null,
             cost_center: costCenter || null,
-            items,
+            liquido_a_recibir: Number(fields.liquido_a_recibir) || 0,
+            afp: Number(fields.afp) || 0,
+            salud: Number(fields.salud) || 0,
+            cesantia_trabajador: Number(fields.cesantia_trabajador) || 0,
+            impuesto_unico: Number(fields.impuesto_unico) || 0,
+            cesantia_empleador: Number(fields.cesantia_empleador) || 0,
+            sis: Number(fields.sis) || 0,
+            mutual: Number(fields.mutual) || 0,
          });
-         toast.success('Liquidación registrada y contabilizada');
+         toast.success('Remuneración guardada y contabilizada');
          onSaved?.(res.item);
          onClose?.();
       } catch (err) {
-         toast.error(err.message || 'Error al guardar la liquidación');
+         toast.error(err.message || 'Error al guardar la remuneración');
       } finally {
          setSaving(false);
       }
    };
 
+   const inputCls =
+      'w-full h-10 px-3 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] focus:outline-none focus:border-[#1F6BFF] tabular-nums';
+
    return (
-      <Modal isOpen={isOpen} onClose={onClose} title="Ingresar Liquidación de Sueldo" maxWidth="max-w-4xl">
-         <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Cabecera */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#F8FAFF] p-3 rounded-xl border border-[#E2EAFD]">
-               <div className="md:col-span-2">
-                  <div className="flex items-center justify-between mb-1">
-                     <label className="text-xs font-medium text-[#55607A]">Trabajador *</label>
-                     <button
-                        type="button"
-                        onClick={onOpenNewEmployee}
-                        className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline font-medium"
-                     >
-                        <PlusIcon className="w-3.5 h-3.5" /> Nuevo trabajador
-                     </button>
+      <Modal isOpen={isOpen} onClose={onClose} title="Agregar Remuneración" maxWidth="max-w-4xl">
+         <form onSubmit={handleSubmit} className="space-y-6 text-[#0A1A3F]">
+            {/* SECCIÓN 1: DATOS BÁSICOS */}
+            <div className="space-y-4">
+               <div className="flex items-center gap-2 pb-2 border-b border-[#EFF3FF]">
+                  <DocumentTextIcon className="w-4 h-4 text-[#1F6BFF]" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1A3F]">Datos Básicos</h4>
+               </div>
+
+               {/* Período y Empleado */}
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Período *</label>
+                     <input
+                        type="month"
+                        required
+                        value={periodStr}
+                        onChange={(e) => setPeriodStr(e.target.value)}
+                        className={inputCls}
+                     />
                   </div>
-                  <select
-                     required
-                     value={employeeId}
-                     onChange={(e) => setEmployeeId(e.target.value)}
-                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
-                  >
-                     <option value="">Seleccionar trabajador...</option>
-                     {activeEmployees.map((emp) => (
-                        <option key={emp.id} value={emp.id}>
-                           {emp.name} ({emp.rut})
-                        </option>
-                     ))}
-                  </select>
-               </div>
-
-               <div>
-                  <label className="block text-xs font-medium text-[#55607A] mb-1">Mes</label>
-                  <select
-                     value={periodMonth}
-                     onChange={(e) => setPeriodMonth(Number(e.target.value))}
-                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
-                  >
-                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                        <option key={m} value={m}>
-                           {String(m).padStart(2, '0')}
-                        </option>
-                     ))}
-                  </select>
-               </div>
-
-               <div>
-                  <label className="block text-xs font-medium text-[#55607A] mb-1">Año</label>
-                  <input
-                     type="number"
-                     min={2020}
-                     max={2035}
-                     value={periodYear}
-                     onChange={(e) => setPeriodYear(Number(e.target.value))}
-                     className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
-                  />
-               </div>
-
-               <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[#55607A] mb-1">Cuenta Contable de Resultado</label>
-                  <AccountSelect
-                     value={expenseAccountId}
-                     onChange={(val) => setExpenseAccountId(val)}
-                     placeholder="61.04.20 Gastos en Personal"
-                  />
-               </div>
-
-               <div className="md:col-span-2">
-                  <label className="block text-xs font-medium text-[#55607A] mb-1">Centro de Costo (Opcional)</label>
-                  {costCenters.length > 0 ? (
+                  <div>
+                     <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-bold text-[#55607A]">Empleado *</label>
+                        <button
+                           type="button"
+                           onClick={onOpenNewEmployee}
+                           className="inline-flex items-center gap-1 text-[11px] text-[#1F6BFF] hover:underline font-bold cursor-pointer"
+                        >
+                           <PlusIcon className="w-3 h-3" /> Nuevo trabajador
+                        </button>
+                     </div>
                      <select
-                        value={costCenter}
-                        onChange={(e) => setCostCenter(e.target.value)}
-                        className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
+                        required
+                        value={employeeId}
+                        onChange={(e) => setEmployeeId(e.target.value)}
+                        className={inputCls}
                      >
-                        <option value="">Sin centro de costo</option>
-                        {costCenters.map((cc) => (
-                           <option key={cc.id} value={cc.code || cc.name}>
-                              {cc.code ? `${cc.code} - ${cc.name}` : cc.name}
+                        <option value="">Selecciona un empleado</option>
+                        {activeEmployees.map((emp) => (
+                           <option key={emp.id} value={emp.id}>
+                              {emp.name} ({emp.rut})
                            </option>
                         ))}
                      </select>
-                  ) : (
+                  </div>
+               </div>
+
+               {/* Campos numéricos estilo Chipax */}
+               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Cesantía</label>
                      <input
-                        type="text"
-                        value={costCenter}
-                        onChange={(e) => setCostCenter(e.target.value)}
-                        placeholder="Ej: Administración, Operaciones"
-                        className="w-full rounded-lg border border-[#E2EAFD] bg-white px-3 py-2 text-sm text-[#0A1A3F]"
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.cesantia_trabajador}
+                        onChange={(e) => setField('cesantia_trabajador', e.target.value)}
+                        className={inputCls}
                      />
-                  )}
-               </div>
-            </div>
+                  </div>
+                  <div>
+                     <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] mb-1">
+                        <span>Cesantía Empleador</span>
+                        <span className="px-1.5 py-0.2 rounded bg-[#EEF3FF] text-[#1F6BFF] text-[9px] font-black">AP</span>
+                     </label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.cesantia_empleador}
+                        onChange={(e) => setField('cesantia_empleador', e.target.value)}
+                        className={inputCls}
+                     />
+                  </div>
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Impuesto Único</label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.impuesto_unico}
+                        onChange={(e) => setField('impuesto_unico', e.target.value)}
+                        className={inputCls}
+                     />
+                  </div>
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Isapre / Fonasa</label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.salud}
+                        onChange={(e) => setField('salud', e.target.value)}
+                        className={inputCls}
+                     />
+                  </div>
 
-            {/* Conceptos por sección */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[45vh] overflow-y-auto pr-1">
-               {SECTIONS.map((sec) => {
-                  const secConcepts = concepts.filter((c) => c.category === sec.key);
-                  if (secConcepts.length === 0) return null;
-                  return (
-                     <div key={sec.key} className="rounded-xl border border-[#E2EAFD] p-3 space-y-2.5 bg-white">
-                        <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md ${sec.badge}`}>
-                           {sec.title}
-                        </span>
-                        <div className="space-y-2">
-                           {secConcepts.map((c) => (
-                              <div key={c.code} className="flex items-center justify-between gap-2">
-                                 <label className="text-xs text-[#0A1A3F] flex-1 truncate" title={c.name}>
-                                    {c.name}
-                                 </label>
-                                 <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    value={amounts[c.code] ?? ''}
-                                    onChange={(e) =>
-                                       setAmounts((prev) => ({
-                                          ...prev,
-                                          [c.code]: e.target.value,
-                                       }))
-                                    }
-                                    placeholder="0"
-                                    className="w-32 text-right rounded-lg border border-[#E2EAFD] bg-white px-2.5 py-1.5 text-sm font-mono text-[#0A1A3F] focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                 />
-                              </div>
-                           ))}
-                        </div>
-                     </div>
-                  );
-               })}
-            </div>
-
-            {/* Resumen Contable en vivo */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-[#E2EAFD]">
-               <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Total Haberes</div>
-                  <div className="text-sm font-semibold text-[#0A1A3F]">{clp(totals.totalHaberes)}</div>
-               </div>
-               <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Previred (Leyes Soc.)</div>
-                  <div className="text-sm font-semibold text-violet-600 dark:text-violet-400">{clp(totals.leyesSociales)}</div>
-               </div>
-               <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Costo Empresa Total</div>
-                  <div className="text-base font-bold text-blue-600 dark:text-blue-400">{clp(totals.costoEmpresa)}</div>
-               </div>
-               <div>
-                  <div className="text-[11px] uppercase tracking-wide text-[#55607A]">Líquido a Pagar (Banco)</div>
-                  <div className={`text-base font-bold ${totals.liquido < 0 ? 'text-rose-600' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                     {clp(totals.liquido)}
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#0A1A3F] mb-1">Líquido a Recibir *</label>
+                     <input
+                        type="number"
+                        min="0"
+                        required
+                        placeholder="0"
+                        value={fields.liquido_a_recibir}
+                        onChange={(e) => setField('liquido_a_recibir', e.target.value)}
+                        className="w-full h-10 px-3 text-xs font-bold rounded-xl border-2 border-[#1F6BFF]/40 bg-white text-[#0A1A3F] focus:outline-none focus:border-[#1F6BFF] tabular-nums"
+                     />
+                  </div>
+                  <div>
+                     <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] mb-1">
+                        <span>Mutual</span>
+                        <span className="px-1.5 py-0.2 rounded bg-[#EEF3FF] text-[#1F6BFF] text-[9px] font-black">AP</span>
+                     </label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.mutual}
+                        onChange={(e) => setField('mutual', e.target.value)}
+                        className={inputCls}
+                     />
+                  </div>
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Previsión (AFP)</label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.afp}
+                        onChange={(e) => setField('afp', e.target.value)}
+                        className={inputCls}
+                     />
+                  </div>
+                  <div>
+                     <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] mb-1">
+                        <span>Seguro Invalidez</span>
+                        <span className="px-1.5 py-0.2 rounded bg-[#EEF3FF] text-[#1F6BFF] text-[9px] font-black">AP</span>
+                     </label>
+                     <input
+                        type="number"
+                        min="0"
+                        placeholder="0"
+                        value={fields.sis}
+                        onChange={(e) => setField('sis', e.target.value)}
+                        className={inputCls}
+                     />
                   </div>
                </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#EFF3FF]">
+            {/* SECCIÓN 2: CLASIFICACIÓN */}
+            <div className="space-y-4">
+               <div className="flex items-center gap-2 pb-2 border-b border-[#EFF3FF]">
+                  <TagIcon className="w-4 h-4 text-[#1F6BFF]" />
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#0A1A3F]">Clasificación</h4>
+               </div>
+
+               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">
+                        Centro de Costo / Línea de Negocio
+                     </label>
+                     {costCenters.length > 0 ? (
+                        <select
+                           value={costCenter}
+                           onChange={(e) => setCostCenter(e.target.value)}
+                           className={inputCls}
+                        >
+                           <option value="">Sin centro de costo</option>
+                           {costCenters.map((cc) => (
+                              <option key={cc.id} value={cc.code || cc.name}>
+                                 {cc.code ? `${cc.code} - ${cc.name}` : cc.name}
+                              </option>
+                           ))}
+                        </select>
+                     ) : (
+                        <input
+                           type="text"
+                           value={costCenter}
+                           onChange={(e) => setCostCenter(e.target.value)}
+                           placeholder="Ej: Asesoría Legal, Administración"
+                           className={inputCls}
+                        />
+                     )}
+                  </div>
+
+                  <div>
+                     <label className="block text-[11px] font-bold text-[#55607A] mb-1">Cuenta Contable *</label>
+                     <AccountSelect
+                        value={expenseAccountId}
+                        onChange={(val) => setExpenseAccountId(val)}
+                        placeholder="61.04.20 Gastos en Personal"
+                     />
+                  </div>
+               </div>
+            </div>
+
+            {/* RESUMEN EN VIVO */}
+            <div className="grid grid-cols-3 gap-3 bg-[#F8FAFF] p-4 rounded-2xl border border-[#E2EAFD]">
+               <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Costo Empresa</div>
+                  <div className="text-lg font-black font-nunito text-[#1F6BFF] tabular-nums">{clp(totals.costoEmpresa)}</div>
+               </div>
+               <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Previred (Leyes Soc.)</div>
+                  <div className="text-lg font-black font-nunito text-violet-600 tabular-nums">{clp(totals.leyesSociales)}</div>
+               </div>
+               <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Líquido a Pagar</div>
+                  <div className="text-lg font-black font-nunito text-emerald-600 tabular-nums">{clp(totals.liquido)}</div>
+               </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2 border-t border-[#EFF3FF]">
                <button
                   type="button"
                   onClick={onClose}
@@ -298,9 +366,9 @@ export default function PayrollSlipFormModal({
                <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 bg-[#1F6BFF] text-white text-xs font-bold rounded-full hover:bg-[#1657D7] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
+                  className="px-6 py-2 bg-[#1F6BFF] text-white text-xs font-black rounded-full hover:bg-[#1657D7] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                >
-                  {saving ? 'Contabilizando...' : 'Guardar Liquidación'}
+                  {saving ? 'Guardando...' : 'Guardar'}
                </button>
             </div>
          </form>

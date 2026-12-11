@@ -47,8 +47,18 @@ const createSlipSchema = Joi.object({
    issue_date: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow("", null),
    cost_center: Joi.string().trim().max(100).allow("", null),
    expense_account_id: Joi.number().integer().positive().allow(null),
-   items: Joi.array().items(slipItemSchema).min(1).required(),
-});
+   // Modo directo estilo Chipax
+   liquido_a_recibir: Joi.number().min(0).optional(),
+   afp: Joi.number().min(0).optional(),
+   salud: Joi.number().min(0).optional(),
+   cesantia_trabajador: Joi.number().min(0).optional(),
+   impuesto_unico: Joi.number().min(0).optional(),
+   cesantia_empleador: Joi.number().min(0).optional(),
+   sis: Joi.number().min(0).optional(),
+   mutual: Joi.number().min(0).optional(),
+   // Modo detallado opcional
+   items: Joi.array().items(slipItemSchema).min(1).optional(),
+}).or("liquido_a_recibir", "items");
 
 const idParamSchema = Joi.object({
    id: Joi.number().integer().positive().required(),
