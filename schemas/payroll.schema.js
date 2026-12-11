@@ -3,6 +3,8 @@
 const Joi = require("joi");
 
 const employeeBodySchema = Joi.object({
+   entityId: Joi.number().integer().positive().optional(),
+   entity_id: Joi.number().integer().positive().optional(),
    rut: Joi.string().trim().min(3).max(20).required(),
    name: Joi.string().trim().min(2).max(255).required(),
    email: Joi.string().trim().email().allow("", null),
@@ -13,6 +15,8 @@ const employeeBodySchema = Joi.object({
 });
 
 const updateEmployeeSchema = Joi.object({
+   entityId: Joi.number().integer().positive().optional(),
+   entity_id: Joi.number().integer().positive().optional(),
    rut: Joi.string().trim().min(3).max(20),
    name: Joi.string().trim().min(2).max(255),
    email: Joi.string().trim().email().allow("", null),
@@ -35,6 +39,8 @@ const slipItemSchema = Joi.object({
 });
 
 const createSlipSchema = Joi.object({
+   entityId: Joi.number().integer().positive().optional(),
+   entity_id: Joi.number().integer().positive().optional(),
    employee_contact_id: Joi.number().integer().positive().required(),
    period_year: Joi.number().integer().min(2000).max(2100).required(),
    period_month: Joi.number().integer().min(1).max(12).required(),
