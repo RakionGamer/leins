@@ -217,6 +217,7 @@ export default function ReconcileSuggestionsPanel({
    dateFrom,
    dateTo,
    daysWindow = 45,
+   docTypeCodes = null,
    onApplied
 }) {
    const queryClient = useQueryClient();
@@ -248,11 +249,21 @@ export default function ReconcileSuggestionsPanel({
       retry: 1
    });
 
-   const rows = useMemo(() => (
-      (data?.rows || []).filter((row) => (
-         (row?.candidates || []).length > 0 || (row?.candidate_groups || []).length > 0
-      ))
-   ), [data?.rows]);
+   const rows = useMemo(() => {
+      const codeSet = Array.isArray(docTypeCodes) && docTypeCodes.length > 0
+         ? new Set(docTypeCodes.map((n) => Number(n)))
+         : null;
+      return (data?.rows || [])
+         .map((row) => {
+            if (!codeSet) return row;
+            const candidates = (row?.candidates || []).filter((c) => codeSet.has(Number(c.doc_type_code)));
+            const candidate_groups = (row?.candidate_groups || []).filter((g) =>
+               Array.isArray(g?.docs) && g.docs.length > 0 && g.docs.every((d) => codeSet.has(Number(d.doc_type_code)))
+            );
+            return { ...row, candidates, candidate_groups };
+         })
+         .filter((row) => (row?.candidates || []).length > 0 || (row?.candidate_groups || []).length > 0);
+   }, [data?.rows, docTypeCodes]);
    const total = Number(data?.total || 0);
    const hasMore = Boolean(data?.has_more);
    const isEstimated = Boolean(data?.is_estimated);

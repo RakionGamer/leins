@@ -8,6 +8,7 @@ import {
 } from '../../services/payrollApi';
 import { toast } from '../../components/Toaster';
 import DocumentReconcileModal from '../../components/bank/DocumentReconcileModal';
+import ReconcileSuggestionsPanel from '../../components/ReconcileSuggestionsPanel';
 import PayrollEmployeeModal from './components/PayrollEmployeeModal';
 import PayrollEmployeeBulkModal from './components/PayrollEmployeeBulkModal';
 import PayrollSlipFormModal from './components/PayrollSlipFormModal';
@@ -436,6 +437,15 @@ export default function RemunerationsPage() {
                      </button>
                      <button
                         type="button"
+                        onClick={() => setSubFilter('suggestions')}
+                        className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer ${
+                           subFilter === 'suggestions' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
+                        }`}
+                     >
+                        Sugerencias conciliación
+                     </button>
+                     <button
+                        type="button"
                         onClick={() => setSubFilter('pending')}
                         className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                            subFilter === 'pending' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
@@ -465,7 +475,15 @@ export default function RemunerationsPage() {
                </div>
             )}
 
-            {loading ? (
+            {subFilter === 'suggestions' && (mainTab === 'remunerations' || mainTab === 'previred') ? (
+               <ReconcileSuggestionsPanel
+                  entityId={entityId}
+                  type="expense"
+                  daysWindow={365}
+                  docTypeCodes={mainTab === 'previred' ? [2002] : [2001]}
+                  onApplied={() => loadData()}
+               />
+            ) : loading ? (
                <div className="py-12 text-center text-[#1F6BFF] font-semibold text-xs animate-pulse">
                   Cargando información...
                </div>
