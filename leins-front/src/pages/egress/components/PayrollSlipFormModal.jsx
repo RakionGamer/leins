@@ -175,7 +175,7 @@ export default function PayrollSlipFormModal({
                            onClick={onOpenNewEmployee}
                            className="inline-flex items-center gap-1 text-[11px] text-[#1F6BFF] hover:underline font-bold cursor-pointer"
                         >
-                           <PlusIcon className="w-3 h-3" /> Nuevo trabajador
+                           <PlusIcon className="w-3 h-3" /> Nuevo colaborador
                         </button>
                      </div>
                      <select

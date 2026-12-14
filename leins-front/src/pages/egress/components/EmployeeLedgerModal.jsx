@@ -22,7 +22,7 @@ export default function EmployeeLedgerModal({ isOpen, onClose, entityId, employe
       <Modal
          isOpen={isOpen}
          onClose={onClose}
-         title={data?.employee ? `Ficha Sub-Auxiliar: ${data.employee.name} (${data.employee.rut})` : 'Ficha del Trabajador'}
+         title={data?.employee ? `Ficha Sub-Auxiliar: ${data.employee.name} (${data.employee.rut})` : 'Ficha del Colaborador'}
          maxWidth="max-w-4xl"
       >
          {loading ? (
@@ -68,7 +68,7 @@ export default function EmployeeLedgerModal({ isOpen, onClose, entityId, employe
                         {data.slips.length === 0 ? (
                            <tr>
                               <td colSpan={8} className="px-3 py-6 text-center text-[#55607A]">
-                                 Sin liquidaciones registradas para este trabajador.
+                                 Sin liquidaciones registradas para este colaborador.
                               </td>
                            </tr>
                         ) : (

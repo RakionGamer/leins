@@ -85,18 +85,8 @@ export default function PayrollEmployeeBulkModal({ isOpen, onClose, entityId, on
    };
 
    const handleDownloadTemplate = () => {
-      const templateRows = [
-         {
-            RUT: '12.345.678-9',
-            Nombre: 'Juan Pérez González',
-            Email: 'juan.perez@empresa.cl',
-            Telefono: '+56912345678',
-            Direccion: 'Av. Providencia 1234, Santiago',
-            Activo: 'SI',
-            Notas: 'Jornada completa',
-         },
-      ];
-      const ws = XLSX.utils.json_to_sheet(templateRows);
+      const headers = [['RUT', 'Nombre', 'Email', 'Telefono', 'Direccion', 'Activo', 'Notas']];
+      const ws = XLSX.utils.aoa_to_sheet(headers);
       ws['!cols'] = [
          { wch: 15 },
          { wch: 28 },
@@ -108,7 +98,7 @@ export default function PayrollEmployeeBulkModal({ isOpen, onClose, entityId, on
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Colaboradores');
-      XLSX.writeFile(wb, 'plantilla_colaboradores.xlsx');
+      XLSX.writeFile(wb, 'plantilla_carga_masiva_colaboradores.xlsx');
    };
 
    const handleFileChange = async (e) => {

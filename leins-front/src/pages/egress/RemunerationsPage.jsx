@@ -182,13 +182,13 @@ export default function RemunerationsPage() {
    };
 
    const handleDeleteEmployee = async (emp) => {
-      if (!window.confirm(`¿Eliminar al trabajador ${emp.name} (${emp.rut})?`)) return;
+      if (!window.confirm(`¿Eliminar al colaborador ${emp.name} (${emp.rut})?`)) return;
       try {
          await deletePayrollEmployee(entityId, emp.id);
-         toast.success('Trabajador eliminado');
+         toast.success('Colaborador eliminado');
          loadData();
       } catch (err) {
-         toast.error(err.message || 'No se pudo eliminar el trabajador');
+         toast.error(err.message || 'No se pudo eliminar el colaborador');
       }
    };
 
@@ -222,7 +222,7 @@ export default function RemunerationsPage() {
                      Remuneraciones
                   </h1>
                   <p className="text-xs text-[#55607A] font-normal mt-1">
-                     Liquidaciones de sueldo, Previred automático, sub-auxiliar por trabajador y conciliación de pagos.
+                     Liquidaciones de sueldo, Previred automático, sub-auxiliar por colaborador y conciliación de pagos.
                   </p>
                </div>
 
@@ -254,7 +254,7 @@ export default function RemunerationsPage() {
                            mainTab === 'by_employee' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
                         }`}
                      >
-                        Por trabajador
+                        Por colaborador
                      </button>
                      <button
                         type="button"
@@ -263,7 +263,7 @@ export default function RemunerationsPage() {
                            mainTab === 'employees' ? 'bg-white text-[#0A1A3F] shadow-xs' : 'text-[#55607A] hover:text-[#0A1A3F]'
                         }`}
                      >
-                        Trabajadores ({employees.length})
+                        Colaboradores ({employees.length})
                      </button>
                   </div>
 
@@ -285,7 +285,7 @@ export default function RemunerationsPage() {
                      className="rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-[#0A1A3F] font-bold text-xs px-4 py-2 transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
                   >
                      <UserPlusIcon className="w-3.5 h-3.5 text-[#0A1A3F]" />
-                     <span>Nuevo trabajador</span>
+                     <span>Nuevo colaborador</span>
                   </button>
 
                   <button
@@ -606,7 +606,7 @@ export default function RemunerationsPage() {
                   <table className="min-w-full text-left">
                      <thead>
                         <tr className="border-b border-[#E2EAFD] text-xs font-bold text-[#55607A]">
-                           <th className="py-3 px-3">Trabajador</th>
+                           <th className="py-3 px-3">Colaborador</th>
                            <th className="py-3 px-3">RUT</th>
                            <th className="py-3 px-3 text-center">Liquidaciones</th>
                            <th className="py-3 px-3 text-right">Costo Empresa</th>
@@ -620,7 +620,7 @@ export default function RemunerationsPage() {
                         {byEmployeeRows.length === 0 ? (
                            <tr>
                               <td colSpan={8} className="py-12 text-center text-xs text-[#8E9BB5] italic">
-                                 No hay trabajadores registrados.
+                                 No hay colaboradores registrados.
                               </td>
                            </tr>
                         ) : (
@@ -667,7 +667,7 @@ export default function RemunerationsPage() {
                         {employees.length === 0 ? (
                            <tr>
                               <td colSpan={6} className="py-12 text-center text-xs text-[#8E9BB5] italic">
-                                 No hay trabajadores registrados. Usa &quot;Nuevo trabajador&quot; para agregar el equipo.
+                                 No hay colaboradores registrados. Usa &quot;Nuevo colaborador&quot; o &quot;Carga masiva&quot; para agregar el equipo.
                               </td>
                            </tr>
                         ) : (

@@ -40,16 +40,16 @@ export default function PayrollEmployeeModal({ isOpen, onClose, entityId, employ
          if (isEdit) {
             const res = await updatePayrollEmployee(entityId, employee.id, form);
             saved = res.item;
-            toast.success('Trabajador actualizado');
+            toast.success('Colaborador actualizado');
          } else {
             const res = await createPayrollEmployee(entityId, form);
             saved = res.item;
-            toast.success('Trabajador registrado');
+            toast.success('Colaborador registrado');
          }
          onSaved?.(saved);
          onClose?.();
       } catch (err) {
-         toast.error(err.message || 'No se pudo guardar el trabajador');
+         toast.error(err.message || 'No se pudo guardar el colaborador');
       } finally {
          setSaving(false);
       }
@@ -59,7 +59,7 @@ export default function PayrollEmployeeModal({ isOpen, onClose, entityId, employ
       <Modal
          isOpen={isOpen}
          onClose={onClose}
-         title={isEdit ? 'Editar Trabajador' : 'Nuevo Trabajador'}
+         title={isEdit ? 'Editar Colaborador' : 'Nuevo Colaborador'}
          maxWidth="max-w-md"
       >
          <form onSubmit={handleSubmit} className="space-y-4">
@@ -129,7 +129,7 @@ export default function PayrollEmployeeModal({ isOpen, onClose, entityId, employ
                   onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
                   className="rounded border-[#E2EAFD] text-blue-600 focus:ring-blue-500"
                />
-               Trabajador Activo
+               Colaborador Activo
             </label>
 
             <div className="flex justify-end gap-3 pt-4 border-t border-[#EFF3FF]">
@@ -145,7 +145,7 @@ export default function PayrollEmployeeModal({ isOpen, onClose, entityId, employ
                   disabled={saving}
                   className="px-5 py-2 bg-[#1F6BFF] text-white text-xs font-bold rounded-full hover:bg-[#1657D7] shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
                >
-                  {saving ? 'Guardando...' : isEdit ? 'Guardar Cambios' : 'Registrar Trabajador'}
+                  {saving ? 'Guardando...' : isEdit ? 'Guardar Cambios' : 'Registrar Colaborador'}
                </button>
             </div>
          </form>
