@@ -115,7 +115,7 @@ const deleteEntity = asyncHandler(async (req, res) => {
 const syncSii = asyncHandler(async (req, res) => {
    const entityId = req.params.entityId || req.params.id || req.entityId;
    const { year, month, type, types, documentTypes, directions, direction } = req.body;
-   const userId = req.superAdminId || req.user?.id;
+   const userId = req.superAdminId || req.userId || req.user?.sub || req.user?.id || null;
 
    if (!year || !month || !type) {
       throw boom.badRequest('faltan parametros');
@@ -199,14 +199,14 @@ const syncSii = asyncHandler(async (req, res) => {
          await siiSyncJobService.markSuccess(job.id, result);
 
          // verificamos antes de crear la notificacion
-         if (notifService && typeof notifService.create === 'function') {
+         if (userId && notifService && typeof notifService.create === 'function') {
             await notifService.create({
                userId,
                type: 'success',
                title: 'sincronizacion sii finalizada',
                message: `la carga de ${type === 'sales-invoices' ? 'facturas de venta' : type === 'invoices' ? 'facturas' : type === 'honorarios' ? 'boletas de honorarios' : 'boletas'} (${year}-${isFullYear ? 'completo' : month}) ha terminado exitosamente.`
             });
-         } else {
+         } else if (!notifService || typeof notifService.create !== 'function') {
             console.error('error: notifservice.create no esta disponible');
          }
 
@@ -216,7 +216,7 @@ const syncSii = asyncHandler(async (req, res) => {
             console.error('error actualizando job sii:', jobErr);
          });
 
-         if (notifService && typeof notifService.create === 'function') {
+         if (userId && notifService && typeof notifService.create === 'function') {
             await notifService.create({
                userId,
                type: 'error',
