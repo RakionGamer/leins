@@ -30,6 +30,15 @@ export async function createPayrollEmployee(entityId, payload) {
    return ensureOk(res, 'Error al crear trabajador');
 }
 
+export async function bulkUpsertPayrollEmployees(entityId, employees) {
+   const res = await fetchWithAuth(`/payroll/employees/bulk?entityId=${entityId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ employees }),
+   });
+   return ensureOk(res, 'Error en la carga masiva de colaboradores');
+}
+
 export async function updatePayrollEmployee(entityId, id, payload) {
    const res = await fetchWithAuth(`/payroll/employees/${id}?entityId=${entityId}`, {
       method: 'PATCH',

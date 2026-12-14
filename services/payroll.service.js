@@ -210,6 +210,87 @@ class PayrollService {
       return parseEmployeeRow(contact);
    }
 
+   async bulkUpsertEmployees(entityId, employees = []) {
+      const normalizedMap = new Map();
+      for (const row of employees) {
+         const rut = normalizeRut(row.rut);
+         if (!rut) throw boom.badRequest("Todos los trabajadores deben tener un RUT válido");
+         normalizedMap.set(rut, { ...row, rut });
+      }
+
+      const uniqueRows = Array.from(normalizedMap.values());
+      const ruts = uniqueRows.map((r) => r.rut);
+
+      return await sequelize.transaction(async (t) => {
+         const existingContacts = await models.EntityContact.findAll({
+            where: { entity_id: entityId, rut: { [Op.in]: ruts } },
+            transaction: t,
+         });
+         const byRut = new Map(existingContacts.map((c) => [c.rut, c]));
+
+         let created = 0;
+         let updated = 0;
+         const items = [];
+
+         for (const row of uniqueRows) {
+            const existing = byRut.get(row.rut);
+            if (existing) {
+               const current = parseEmployeeRow(existing);
+               const nextActive = row.is_active !== undefined ? Boolean(row.is_active) : current.is_active;
+               const nextNotesText = row.notes !== undefined
+                  ? String(row.notes || "").trim()
+                  : current.notes;
+               const finalNotes = [nextActive ? "" : INACTIVE_MARKER, nextNotesText]
+                  .filter(Boolean)
+                  .join(" ")
+                  .trim() || null;
+
+               await existing.update({
+                  name: row.name.trim(),
+                  type: ContactTypes.TRABAJADOR,
+                  email: row.email !== undefined ? (row.email?.trim() || null) : existing.email,
+                  phone: row.phone !== undefined ? (row.phone?.trim() || null) : existing.phone,
+                  address: row.address !== undefined ? (row.address?.trim() || null) : existing.address,
+                  notes: finalNotes,
+               }, { transaction: t });
+
+               updated++;
+               items.push(parseEmployeeRow(existing));
+            } else {
+               const notesVal = [
+                  row.is_active === false ? INACTIVE_MARKER : "",
+                  row.notes ? String(row.notes).trim() : "",
+               ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .trim() || null;
+
+               const createdContact = await models.EntityContact.create({
+                  entity_id: entityId,
+                  rut: row.rut,
+                  name: row.name.trim(),
+                  type: ContactTypes.TRABAJADOR,
+                  email: row.email?.trim() || null,
+                  phone: row.phone?.trim() || null,
+                  address: row.address?.trim() || null,
+                  source: ContactSources.MANUAL,
+                  notes: notesVal,
+               }, { transaction: t });
+
+               created++;
+               items.push(parseEmployeeRow(createdContact));
+            }
+         }
+
+         return {
+            created,
+            updated,
+            totalProcessed: uniqueRows.length,
+            items,
+         };
+      });
+   }
+
    async deleteEmployee(entityId, contactId) {
       const contact = await models.EntityContact.findOne({
          where: { id: contactId, entity_id: entityId, type: ContactTypes.TRABAJADOR },

@@ -9,6 +9,7 @@ import {
 import { toast } from '../../components/Toaster';
 import DocumentReconcileModal from '../../components/bank/DocumentReconcileModal';
 import PayrollEmployeeModal from './components/PayrollEmployeeModal';
+import PayrollEmployeeBulkModal from './components/PayrollEmployeeBulkModal';
 import PayrollSlipFormModal from './components/PayrollSlipFormModal';
 import PayrollSlipDetailModal from './components/PayrollSlipDetailModal';
 import EmployeeLedgerModal from './components/EmployeeLedgerModal';
@@ -19,6 +20,7 @@ import {
 } from '../../components/icons/SidebarIcons';
 import {
    UserPlusIcon,
+   ArrowUpTrayIcon,
    EyeIcon,
    TrashIcon,
    PencilSquareIcon,
@@ -53,6 +55,7 @@ export default function RemunerationsPage() {
       total_pendiente: 0,
    });
    const [employees, setEmployees] = useState([]);
+   const [bulkEmployeeModalOpen, setBulkEmployeeModalOpen] = useState(false);
 
    // Modals
    const [slipFormOpen, setSlipFormOpen] = useState(false);
@@ -263,6 +266,15 @@ export default function RemunerationsPage() {
                         Trabajadores ({employees.length})
                      </button>
                   </div>
+
+                  <button
+                     type="button"
+                     onClick={() => setBulkEmployeeModalOpen(true)}
+                     className="rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-[#0A1A3F] font-bold text-xs px-4 py-2 transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
+                  >
+                     <ArrowUpTrayIcon className="w-3.5 h-3.5 text-[#1F6BFF]" />
+                     <span>Carga masiva</span>
+                  </button>
 
                   <button
                      type="button"
@@ -726,6 +738,13 @@ export default function RemunerationsPage() {
             entityId={entityId}
             employee={editingEmployee}
             onSaved={() => loadData()}
+         />
+
+         <PayrollEmployeeBulkModal
+            isOpen={bulkEmployeeModalOpen}
+            onClose={() => setBulkEmployeeModalOpen(false)}
+            entityId={entityId}
+            onSuccess={() => loadData()}
          />
 
          <PayrollSlipFormModal

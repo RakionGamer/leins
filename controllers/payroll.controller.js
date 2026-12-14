@@ -33,6 +33,16 @@ const createEmployee = async (req, res, next) => {
    }
 };
 
+const bulkUpsertEmployees = async (req, res, next) => {
+   try {
+      const entityId = Number(req.query.entityId || req.body.entityId || req.entityId);
+      const result = await service.bulkUpsertEmployees(entityId, req.body.employees);
+      res.json({ ok: true, ...result });
+   } catch (err) {
+      next(err);
+   }
+};
+
 const updateEmployee = async (req, res, next) => {
    try {
       const entityId = Number(req.query.entityId || req.body.entityId || req.entityId);
@@ -107,6 +117,7 @@ module.exports = {
    getConcepts,
    listEmployees,
    createEmployee,
+   bulkUpsertEmployees,
    updateEmployee,
    deleteEmployee,
    getEmployeeLedger,

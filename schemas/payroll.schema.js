@@ -60,6 +60,12 @@ const createSlipSchema = Joi.object({
    items: Joi.array().items(slipItemSchema).min(1).optional(),
 }).or("liquido_a_recibir", "items");
 
+const bulkEmployeesSchema = Joi.object({
+   entityId: Joi.number().integer().positive().optional(),
+   entity_id: Joi.number().integer().positive().optional(),
+   employees: Joi.array().items(employeeBodySchema).min(1).max(500).required(),
+});
+
 const idParamSchema = Joi.object({
    id: Joi.number().integer().positive().required(),
 });
@@ -67,6 +73,7 @@ const idParamSchema = Joi.object({
 module.exports = {
    employeeBodySchema,
    updateEmployeeSchema,
+   bulkEmployeesSchema,
    createSlipSchema,
    idParamSchema,
 };
