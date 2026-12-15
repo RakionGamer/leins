@@ -201,7 +201,7 @@ export default function SelectEntity({ className = '' }) {
             </div>
 
             {/* Lista de entidades */}
-            <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+            <div className="max-h-48 overflow-y-auto p-1.5 space-y-0.5 sidebar-scrollbar">
                {filteredItems.length === 0 ? (
                   <div className="py-6 text-center text-xs text-[#8E9BB5] italic">
                      No se encontraron entidades para &quot;{search}&quot;
