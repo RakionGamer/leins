@@ -99,11 +99,11 @@ class MailService {
    <title>Bienvenido a Jeito</title>
    <!--[if !mso]><!-->
    <style type="text/css">
-      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
    </style>
    <!--<![endif]-->
 </head>
-<body style="margin:0;padding:0;background-color:#F4F7FC;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A1A3F;-webkit-font-smoothing:antialiased;">
+<body style="margin:0;padding:0;background-color:#F4F7FC;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A1A3F;-webkit-font-smoothing:antialiased;">
    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F7FC;padding:40px 16px;">
       <tr>
          <td align="center">
