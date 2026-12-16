@@ -21,25 +21,28 @@ import {
    createCostCenter,
 } from '../../services/accountingApi';
 import {
-   PlusIcon,
-   TrashIcon,
-   ArrowPathIcon,
-   DocumentDuplicateIcon,
-   TagIcon,
    BookOpenIcon,
+   TagIcon,
    CurrencyDollarIcon,
-   FunnelIcon,
    MagnifyingGlassIcon,
-   PencilIcon,
    UserGroupIcon,
+   ChevronDownIcon,
 } from '@heroicons/react/24/outline';
+import {
+   FiltroIcon,
+   SincronizarIcon,
+   DocumentoIcon,
+   MasIcon,
+   EditarIcon,
+   EliminarIcon,
+} from '../../components/icons/SidebarIcons';
 
-const ctrl = 'w-full h-11 px-3 text-sm rounded-2xl border border-border-subtle bg-bg-content text-text-main placeholder-text-soft/70 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition shadow-sm';
+const ctrl = 'w-full h-10 px-3 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] placeholder-[#8E9BB5] focus:outline-none focus:border-[#1F6BFF] transition';
 const selectCtrl = ctrl + ' appearance-none cursor-pointer';
-const btnCtrl = 'h-11 flex items-center justify-center gap-2 px-4 rounded-2xl border border-border-subtle bg-bg-content text-text-main text-sm font-medium transition shadow-sm hover:bg-surface-2 hover:text-brand focus:outline-none focus:ring-2 focus:ring-brand';
+const btnCtrl = 'rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-[#0A1A3F] font-bold text-xs px-4 py-2 transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer';
 
-function Pill({ children, colorClass = "bg-brand/10 text-brand ring-brand/20" }) {
-   return <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ${colorClass}`}>{children}</span>;
+function Pill({ children, colorClass = "bg-[#EFF3FF] text-[#1F6BFF]" }) {
+   return <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${colorClass}`}>{children}</span>;
 }
 
 const getRoleFromAccount = (account) => {
@@ -92,37 +95,45 @@ function ResumenReglas({ rules, onOpenCostCenters }) {
    }, [rules]);
 
    return (
-      <div className="mb-5 grid grid-cols-2 gap-4 xl:grid-cols-4">
-         <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4 shadow-sm flex items-center gap-4">
-            <div className="p-3 bg-brand/10 text-brand rounded-xl"><DocumentDuplicateIcon className="w-6 h-6" /></div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+         <div className="bg-white rounded-2xl border border-[#E2EAFD] p-4 flex items-center gap-3.5 shadow-xs">
+            <div className="h-10 w-10 rounded-xl bg-[#EFF3FF] text-[#1F6BFF] flex items-center justify-center shrink-0">
+               <DocumentoIcon className="w-5 h-5" />
+            </div>
             <div>
-               <div className="text-xs font-semibold text-text-soft uppercase tracking-wide">Total Reglas</div>
-               <div className="text-xl font-bold text-heading">{stats.total}</div>
+               <div className="text-xs text-[#55607A] font-medium">Total Reglas</div>
+               <div className="text-xl font-black font-nunito text-[#0A1A3F] tabular-nums mt-0.5">{stats.total}</div>
             </div>
          </div>
-         <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4 shadow-sm flex items-center gap-4">
-            <div className="p-3 bg-purple-500/10 text-purple-600 dark:text-purple-400 rounded-xl"><TagIcon className="w-6 h-6" /></div>
+         <div className="bg-white rounded-2xl border border-[#E2EAFD] p-4 flex items-center gap-3.5 shadow-xs">
+            <div className="h-10 w-10 rounded-xl bg-[#F3E8FF] text-[#7E22CE] flex items-center justify-center shrink-0">
+               <TagIcon className="w-5 h-5" />
+            </div>
             <div>
-               <div className="text-xs font-semibold text-text-soft uppercase tracking-wide">RUTs Configurados</div>
-               <div className="text-xl font-bold text-heading">{stats.ruts}</div>
+               <div className="text-xs text-[#55607A] font-medium">RUTs Configurados</div>
+               <div className="text-xl font-black font-nunito text-[#0A1A3F] tabular-nums mt-0.5">{stats.ruts}</div>
             </div>
          </div>
-         <div className="rounded-2xl border border-border-subtle bg-surface-1 p-4 shadow-sm flex items-center gap-4">
-            <div className="p-3 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl"><BookOpenIcon className="w-6 h-6" /></div>
+         <div className="bg-white rounded-2xl border border-[#E2EAFD] p-4 flex items-center gap-3.5 shadow-xs">
+            <div className="h-10 w-10 rounded-xl bg-[#E8F8F0] text-[#0D7A4E] flex items-center justify-center shrink-0">
+               <BookOpenIcon className="w-5 h-5" />
+            </div>
             <div>
-               <div className="text-xs font-semibold text-text-soft uppercase tracking-wide">Cuentas Asignadas</div>
-               <div className="text-xl font-bold text-heading">{stats.accounts}</div>
+               <div className="text-xs text-[#55607A] font-medium">Cuentas Asignadas</div>
+               <div className="text-xl font-black font-nunito text-[#0A1A3F] tabular-nums mt-0.5">{stats.accounts}</div>
             </div>
          </div>
          <div
             onClick={onOpenCostCenters}
-            className="rounded-2xl border border-brand/30 bg-brand/5 p-4 shadow-sm flex items-center gap-4 ring-1 ring-brand/10 cursor-pointer hover:border-brand/60 transition group"
+            className="bg-[#1F6BFF] text-white rounded-2xl p-4 flex items-center gap-3.5 shadow-sm cursor-pointer hover:bg-[#1657D7] transition group"
             title="Administrar Centros de Costo de la sociedad"
          >
-            <div className="p-3 bg-brand text-white rounded-xl group-hover:scale-105 transition-transform"><CurrencyDollarIcon className="w-6 h-6" /></div>
+            <div className="h-10 w-10 rounded-full bg-white/20 flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform">
+               <CurrencyDollarIcon className="w-5 h-5" />
+            </div>
             <div>
-               <div className="text-xs font-semibold text-brand uppercase tracking-wide">Centros de Costo</div>
-               <div className="text-xl font-bold text-brand">{stats.costCenters}</div>
+               <div className="text-xs text-white/85 font-medium">Centros de Costo</div>
+               <div className="text-xl font-black font-nunito text-white tabular-nums mt-0.5">{stats.costCenters}</div>
             </div>
          </div>
       </div>
@@ -624,94 +635,101 @@ export default function AccountingRules() {
    if (!ready) return <EntityRequiredNotice />;
 
    return (
-      <div className="space-y-6">
-         {/* Top Header & Filter Card */}
-         <div className="bg-bg-content rounded-3xl p-5 border border-border-subtle shadow-sm">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-border-subtle">
-               <div>
-                  <h2 className="text-2xl font-bold text-heading tracking-tight">Reglas de Asignación por RUT</h2>
-                  <p className="text-sm text-text-soft mt-1">Automatice la imputación contable de documentos asociando RUTs a cuentas específicas.</p>
+      <div className="space-y-6 text-[#0A1A3F] font-sans">
+         {/* Breadcrumb & Header */}
+         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+               <div className="flex items-center gap-1.5 text-xs text-[#8E9BB5] font-medium mb-1">
+                  <span>Contabilidad</span>
+                  <span>&gt;</span>
+                  <span className="text-[#0A1A3F]">Asociación proveedores</span>
                </div>
-               <div className="flex flex-wrap items-center gap-3">
-                  <button
-                     onClick={() => setContactsModalOpen(true)}
-                     className={`${btnCtrl} text-text-main border-border-subtle bg-surface-1 hover:bg-surface-2`}
-                     title="Consultar y gestionar el directorio centralizado de contactos"
-                  >
-                     <UserGroupIcon className="w-5 h-5 text-brand" />
-                     <span>Directorio / Contactos</span>
-                  </button>
-                  <button
-                     onClick={() => setCcManagerOpen(true)}
-                     className={`${btnCtrl} text-text-main border-border-subtle bg-surface-1 hover:bg-surface-2`}
-                     title="Administrar Centros de Costo de la sociedad"
-                  >
-                     <TagIcon className="w-5 h-5 text-brand" />
-                     <span>Centros de Costo</span>
-                  </button>
-                  <button
-                     onClick={() => {
-                        setEditingGroup(null);
-                        setFormData({ account_id: '', glosa: '', cost_center: '', ruts: [{ rut: '', name: '', displayValue: '' }] });
-                        setIsCreatingCC(false);
-                        setNewCCName('');
-                        setModalOpen(true);
-                     }}
-                     className={`${btnCtrl} text-brand border-brand/20 bg-brand/5`}
-                     title="Crear nueva regla de asignación"
-                  >
-                     <PlusIcon className="w-5 h-5 stroke-2" />
-                     <span>Nueva Regla</span>
-                  </button>
+               <h1 className="text-3xl font-black font-nunito text-[#0A1A3F] tracking-tight">Reglas de Asignación por RUT</h1>
+               <p className="text-xs text-[#55607A] font-normal mt-1">
+                  Automatice la imputación contable de documentos asociando RUTs a cuentas específicas.
+               </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+               <button
+                  onClick={() => setContactsModalOpen(true)}
+                  className={btnCtrl}
+                  title="Consultar y gestionar el directorio centralizado de contactos"
+               >
+                  <UserGroupIcon className="w-4 h-4 text-[#1F6BFF]" />
+                  <span>Directorio / Contactos</span>
+               </button>
+               <button
+                  onClick={() => setCcManagerOpen(true)}
+                  className={btnCtrl}
+                  title="Administrar Centros de Costo de la sociedad"
+               >
+                  <TagIcon className="w-4 h-4 text-[#1F6BFF]" />
+                  <span>Centros de Costo</span>
+               </button>
+               <button
+                  onClick={() => {
+                     setEditingGroup(null);
+                     setFormData({ account_id: '', glosa: '', cost_center: '', ruts: [{ rut: '', name: '', displayValue: '' }] });
+                     setIsCreatingCC(false);
+                     setNewCCName('');
+                     setModalOpen(true);
+                  }}
+                  className="rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white font-black text-xs px-5 py-2 transition-colors flex items-center gap-1.5 shadow-sm whitespace-nowrap cursor-pointer"
+                  title="Crear nueva regla de asignación"
+               >
+                  <MasIcon className="w-4 h-4" />
+                  <span>Nueva Regla</span>
+               </button>
+            </div>
+         </div>
+
+         {/* Filter Card */}
+         <div className="bg-white rounded-2xl border border-[#E2EAFD] p-5 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+               <div className="flex items-center gap-2 text-xs font-bold text-[#0A1A3F]">
+                  <FiltroIcon className="w-4 h-4 text-[#1F6BFF]" /> Filtros de búsqueda
                </div>
+               <button
+                  onClick={clearFilters}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#55607A] hover:text-[#1F6BFF] transition-colors disabled:opacity-50 cursor-pointer"
+               >
+                  <SincronizarIcon className="w-3.5 h-3.5" /> Limpiar filtros
+               </button>
             </div>
 
-            {/* Filter Section */}
-            <div className="space-y-4">
-               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-text-main">
-                     <FunnelIcon className="w-5 h-5 text-brand" /> Filtros de Búsqueda
-                  </div>
-                  <button
-                     onClick={clearFilters}
-                     disabled={loading}
-                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-text-soft hover:text-danger hover:bg-danger/10 rounded-xl transition-colors disabled:opacity-50"
-                  >
-                     <ArrowPathIcon className="w-4 h-4" /> Limpiar Filtros
-                  </button>
-               </div>
-
-               <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start bg-surface-1 p-4 rounded-2xl border border-border-subtle/50">
-                  <div className="space-y-1.5 md:col-span-4 relative">
-                     <label className="block text-xs font-semibold text-text-soft uppercase tracking-wider">Buscar por RUT o Nombre</label>
-                     <div className="relative">
-                        <MagnifyingGlassIcon className="w-5 h-5 absolute left-3 top-3 text-text-soft/70" />
-                        <input
-                           type="text"
-                           placeholder="Buscar RUT, nombre, cuenta..."
-                           className={`${ctrl} pl-10`}
-                           value={search}
-                           onChange={(e) => setSearch(e.target.value)}
-                        />
-                     </div>
-                  </div>
-                  <div className="space-y-1.5 md:col-span-4">
-                     <label className="block text-xs font-semibold text-text-soft uppercase tracking-wider">Filtrar por Cuenta Contable</label>
-                     <AccountSelect
-                        accounts={accounts}
-                        value={accountFilter}
-                        onChange={(val) => setAccountFilter(val)}
-                        placeholder="Todas las cuentas"
-                        allowClear={true}
-                        onAccountCreated={(newAcc) => {
-                           setAccounts((prev) => [...prev, newAcc]);
-                        }}
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+               <div className="space-y-1.5 md:col-span-4">
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Buscar por RUT o Nombre</label>
+                  <div className="relative">
+                     <MagnifyingGlassIcon className="w-4 h-4 absolute left-3 top-3 text-[#8E9BB5]" />
+                     <input
+                        type="text"
+                        placeholder="Buscar RUT, nombre, cuenta..."
+                        className={`${ctrl} pl-9`}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
                      />
                   </div>
-                  <div className="space-y-1.5 md:col-span-4">
-                     <label className="block text-xs font-semibold text-text-soft uppercase tracking-wider">Rol (Tipo de Entidad)</label>
-                     <select 
-                        className={selectCtrl}
+               </div>
+               <div className="space-y-1.5 md:col-span-4">
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Filtrar por Cuenta Contable</label>
+                  <AccountSelect
+                     accounts={accounts}
+                     value={accountFilter}
+                     onChange={(val) => setAccountFilter(val)}
+                     placeholder="Todas las cuentas"
+                     allowClear={true}
+                     onAccountCreated={(newAcc) => {
+                        setAccounts((prev) => [...prev, newAcc]);
+                     }}
+                  />
+               </div>
+               <div className="space-y-1.5 md:col-span-4">
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Rol (Tipo de Entidad)</label>
+                  <div className="relative">
+                     <select
+                        className={`${selectCtrl} pr-8`}
                         value={roleFilter}
                         onChange={(e) => setRoleFilter(e.target.value)}
                      >
@@ -722,6 +740,7 @@ export default function AccountingRules() {
                         <option value="Colaborador (Liq)">Colaborador (Liq)</option>
                         <option value="Otro">Otro</option>
                      </select>
+                     <ChevronDownIcon className="w-4 h-4 text-[#8E9BB5] absolute right-3 top-3 pointer-events-none" />
                   </div>
                </div>
             </div>
@@ -730,95 +749,97 @@ export default function AccountingRules() {
          {/* Resumen Tarjetas */}
          <ResumenReglas rules={rules} onOpenCostCenters={() => setCcManagerOpen(true)} />
 
-         {err && <div className="p-4 bg-danger/10 text-danger rounded-2xl border border-danger/20 text-sm font-medium">Error: {err}</div>}
+         {err && (
+            <div className="p-4 bg-[#FEE2E2] text-[#B91C1C] rounded-2xl border border-[#FECACA] text-xs font-semibold">
+               Error: {err}
+            </div>
+         )}
 
          {/* Rules Table Grouped */}
-         <div className={`transition-all ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
-            <div className="bg-bg-content rounded-3xl border border-border-subtle shadow-sm overflow-hidden">
-               <div className="overflow-x-auto">
-                  <table className="min-w-full text-sm text-left">
-                     <thead className="bg-surface-1 border-b border-border-subtle text-text-soft font-semibold text-xs uppercase tracking-wider">
+         <div className={`bg-white rounded-2xl border border-[#E2EAFD] p-6 shadow-xs transition-all ${loading ? 'opacity-60 pointer-events-none' : ''}`}>
+            <div className="overflow-x-auto">
+               <table className="min-w-full text-xs text-left">
+                  <thead className="border-b border-[#E2EAFD] text-xs font-bold text-[#55607A]">
+                     <tr>
+                        <th className="py-3 px-4 w-1/3">Proveedores</th>
+                        <th className="py-3 px-4 w-1/4">Glosa</th>
+                        <th className="py-3 px-4">Cuentas</th>
+                        <th className="py-3 px-4 text-center">Acciones</th>
+                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EFF3FF]">
+                     {groupedRules.length === 0 ? (
                         <tr>
-                           <th className="p-4 pl-6 w-1/3">Proveedores</th>
-                           <th className="p-4 w-1/4">Glosa</th>
-                           <th className="p-4">Cuentas</th>
-                           <th className="p-4 text-center">Acciones</th>
+                           <td colSpan="4" className="py-12 text-center text-[#8E9BB5]">
+                              Sin resultados. Ajusta los filtros o crea nuevas reglas.
+                           </td>
                         </tr>
-                     </thead>
-                     <tbody className="divide-y divide-border-subtle/50">
-                        {groupedRules.length === 0 ? (
-                           <tr>
-                              <td colSpan="4" className="p-10 text-center text-text-soft italic">
-                                 Sin resultados. Ajusta filtros o crea nuevas reglas.
+                     ) : (
+                        groupedRules.map((group, index) => (
+                           <tr key={index} className="hover:bg-[#F8FAFF] transition-colors group/row align-top">
+                              <td className="py-3.5 px-4">
+                                 <div className={`flex flex-col gap-1 pr-1.5 ${group.rules.length > 10 ? 'max-h-[350px] overflow-y-auto light-scrollbar' : ''}`}>
+                                    {group.rules.map((rule) => (
+                                       <div
+                                          key={rule.id}
+                                          className="text-xs text-[#0A1A3F] flex items-center justify-between group/item hover:bg-[#EFF3FF]/70 px-2 py-1 rounded-lg transition"
+                                       >
+                                          <div className="flex items-center gap-1.5 min-w-0">
+                                             <span className="font-mono font-bold whitespace-nowrap">{rule.counterparty_rut}</span>
+                                             {rule.counterparty_name ? <span className="text-[#55607A] truncate">- {rule.counterparty_name}</span> : ''}
+                                          </div>
+                                          {group.rules.length > 1 && (
+                                             <button
+                                                type="button"
+                                                onClick={() => handleDeleteSingleRule(rule)}
+                                                className="text-[#8E9BB5] hover:text-[#B91C1C] p-1 rounded-full hover:bg-[#FEE2E2] opacity-0 group-hover/item:opacity-100 transition shrink-0 ml-1 cursor-pointer"
+                                                title={`Eliminar asignación de ${rule.counterparty_rut}`}
+                                             >
+                                                <EliminarIcon className="w-3.5 h-3.5" />
+                                             </button>
+                                          )}
+                                       </div>
+                                    ))}
+                                 </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-[#0A1A3F] font-semibold">
+                                 {group.rules[0]?.glosa || <span className="italic text-xs text-[#8E9BB5] font-normal">Sin glosa específica</span>}
+                                 {group.rules[0]?.cost_center && (
+                                    <div className="mt-1.5 text-[10px] text-[#1F6BFF] border border-[#E2EAFD] rounded-full px-2 py-0.5 inline-block bg-[#EFF3FF] font-bold">
+                                       CC: {group.rules[0].cost_center}
+                                    </div>
+                                 )}
+                              </td>
+                              <td className="py-3.5 px-4 text-[#0A1A3F] font-medium">
+                                 {group.account ? (
+                                    <span><span className="font-mono font-bold text-[#1F6BFF]">{group.account.code}</span> - {group.account.name}</span>
+                                 ) : (
+                                    <span className="italic text-xs text-[#8E9BB5]">--</span>
+                                 )}
+                              </td>
+                              <td className="py-3.5 px-4 text-center">
+                                 <div className="flex items-center justify-center gap-2">
+                                    <button
+                                       onClick={() => handleEditGroup(group)}
+                                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[#1F6BFF] border border-[#E2EAFD] bg-[#EFF3FF] hover:bg-[#E2EAFD] transition text-xs font-bold cursor-pointer"
+                                       title="Editar este registro"
+                                    >
+                                       <EditarIcon className="w-3.5 h-3.5" /> Editar
+                                    </button>
+                                    <button
+                                       onClick={() => handleDeleteGroup(group)}
+                                       className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[#B91C1C] border border-[#FECACA] bg-[#FEE2E2]/60 hover:bg-[#FEE2E2] transition text-xs font-bold cursor-pointer"
+                                       title="Eliminar este registro"
+                                    >
+                                       <EliminarIcon className="w-3.5 h-3.5" /> Eliminar
+                                    </button>
+                                 </div>
                               </td>
                            </tr>
-                        ) : (
-                           groupedRules.map((group, index) => (
-                              <tr key={index} className="hover:bg-brand/5 transition-colors group/row align-top">
-                                 <td className="p-4 pl-6">
-                                    <div className={`flex flex-col gap-1 pr-1.5 ${group.rules.length > 10 ? 'max-h-[350px] overflow-y-auto' : ''}`}>
-                                       {group.rules.map((rule) => (
-                                          <div
-                                             key={rule.id}
-                                             className="text-xs text-text-main flex items-center justify-between group/item hover:bg-surface-2/70 px-2 py-1 rounded-lg transition"
-                                          >
-                                             <div className="flex items-center gap-1.5 min-w-0">
-                                                <span className="font-mono font-bold whitespace-nowrap">{rule.counterparty_rut}</span> 
-                                                {rule.counterparty_name ? <span className="text-text-soft truncate">- {rule.counterparty_name}</span> : ''}
-                                             </div>
-                                             {group.rules.length > 1 && (
-                                                <button
-                                                   type="button"
-                                                   onClick={() => handleDeleteSingleRule(rule)}
-                                                   className="text-text-soft hover:text-danger p-1 rounded-md hover:bg-danger/10 opacity-0 group-hover/item:opacity-100 transition shrink-0 ml-1 cursor-pointer"
-                                                   title={`Eliminar asignación de ${rule.counterparty_rut}`}
-                                                >
-                                                   <TrashIcon className="w-3.5 h-3.5" />
-                                                </button>
-                                             )}
-                                          </div>
-                                       ))}
-                                    </div>
-                                 </td>
-                                 <td className="p-4 text-text-main font-medium">
-                                    {group.rules[0]?.glosa || <span className="italic text-xs text-text-soft/70">Sin glosa específica</span>}
-                                    {group.rules[0]?.cost_center && (
-                                       <div className="mt-1 text-[10px] text-text-soft border border-border-subtle rounded-md px-1.5 py-0.5 inline-block bg-surface-2 font-normal">
-                                          CC: {group.rules[0].cost_center}
-                                       </div>
-                                    )}
-                                 </td>
-                                 <td className="p-4 text-text-main">
-                                    {group.account ? (
-                                       <span>{group.account.code} - {group.account.name}</span>
-                                    ) : (
-                                       <span className="italic text-xs text-text-soft/70">--</span>
-                                    )}
-                                 </td>
-                                 <td className="p-4 text-center">
-                                    <div className="flex items-center justify-center gap-2">
-                                       <button
-                                          onClick={() => handleEditGroup(group)}
-                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-brand border border-brand/20 bg-brand/5 hover:bg-brand/10 transition text-xs font-semibold shadow-sm cursor-pointer"
-                                          title="Editar este registro"
-                                       >
-                                          <PencilIcon className="w-4 h-4" /> Editar
-                                       </button>
-                                       <button
-                                          onClick={() => handleDeleteGroup(group)}
-                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-danger border border-danger/20 bg-danger/5 hover:bg-danger/10 transition text-xs font-semibold shadow-sm cursor-pointer"
-                                          title="Eliminar este registro"
-                                       >
-                                          <TrashIcon className="w-4 h-4" /> Eliminar
-                                       </button>
-                                    </div>
-                                 </td>
-                              </tr>
-                           ))
-                        )}
-                     </tbody>
-                  </table>
-               </div>
+                        ))
+                     )}
+                  </tbody>
+               </table>
             </div>
          </div>
 
@@ -826,7 +847,7 @@ export default function AccountingRules() {
          <Modal isOpen={modalOpen} onClose={() => { setModalOpen(false); setEditingGroup(null); }} title={editingGroup ? "Editar Registro de Asignación" : "Asignación Masiva de RUTs a Cuenta"} maxWidth="max-w-xl">
             <form onSubmit={handleSubmit} className="space-y-4">
                <div>
-                  <label className="block text-xs font-semibold uppercase text-text-soft mb-1">1. Cuenta Contable Destino</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A] mb-1">1. Cuenta Contable Destino</label>
                   <AccountSelect
                      accounts={accounts}
                      value={formData.account_id}
@@ -845,14 +866,14 @@ export default function AccountingRules() {
                </div>
 
                <div>
-                  <div className="mb-2 flex items-center justify-between">
-                     <label className="block text-xs font-semibold uppercase text-text-soft">2. RUTs y Razones Sociales</label>
-                     <span className="text-[11px] text-text-soft">
-                        Escribe el RUT y la Razón Social en un solo campo, o selecciona desde Contactos Registrados.
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                     <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A]">2. RUTs y Razones Sociales</label>
+                     <span className="text-[11px] text-[#8E9BB5]">
+                        Escribe el RUT y la Razón Social o selecciona desde Contactos.
                      </span>
                   </div>
 
-                  <div className={`space-y-3 p-1 pr-2 ${formData.ruts.length > 8 ? 'max-h-[440px] overflow-y-auto' : ''}`}>
+                  <div className={`space-y-3 p-1 pr-2 ${formData.ruts.length > 8 ? 'max-h-[440px] overflow-y-auto light-scrollbar' : ''}`}>
                      {formData.ruts.map((r, i) => (
                         <div key={i} className="flex gap-2 items-center">
                            <div className="flex-1">
@@ -873,39 +894,39 @@ export default function AccountingRules() {
                               />
                            </div>
                            {formData.ruts.length > 1 && (
-                              <button 
-                                 type="button" 
-                                 onClick={() => removeRutRow(i)} 
-                                 className="p-2 text-text-soft hover:text-danger hover:bg-danger/10 rounded-xl transition shrink-0"
+                              <button
+                                 type="button"
+                                 onClick={() => removeRutRow(i)}
+                                 className="p-2 text-[#8E9BB5] hover:text-[#B91C1C] hover:bg-[#FEE2E2] rounded-full transition shrink-0 cursor-pointer"
                                  title="Eliminar fila"
                               >
-                                 <TrashIcon className="w-5 h-5" />
+                                 <EliminarIcon className="w-4 h-4" />
                               </button>
                            )}
                         </div>
                      ))}
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2">
-                     <button 
-                        type="button" 
-                        onClick={addRutRow} 
-                        className="flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-hover bg-brand/10 hover:bg-brand/20 px-3 py-1.5 rounded-lg transition"
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                     <button
+                        type="button"
+                        onClick={addRutRow}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6BFF] bg-[#EFF3FF] hover:bg-[#E2EAFD] px-3.5 py-1.5 rounded-full transition cursor-pointer"
                      >
-                        <PlusIcon className="w-4 h-4" /> Agregar otro RUT
+                        <MasIcon className="w-3.5 h-3.5" /> Agregar otro RUT
                      </button>
-                     <button 
-                        type="button" 
-                        onClick={() => setBatchPickerOpen(true)} 
-                        className="flex items-center gap-1.5 text-xs font-semibold text-text-soft hover:text-text-main bg-surface-2 hover:bg-surface-3 px-3 py-1.5 rounded-lg transition"
+                     <button
+                        type="button"
+                        onClick={() => setBatchPickerOpen(true)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0A1A3F] border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] px-3.5 py-1.5 rounded-full transition cursor-pointer"
                      >
-                        <UserGroupIcon className="w-4 h-4 text-brand" /> Selección múltiple de Contactos Registrados
+                        <UserGroupIcon className="w-3.5 h-3.5 text-[#1F6BFF]" /> Selección múltiple de Contactos Registrados
                      </button>
                   </div>
                </div>
 
                <div>
-                  <label className="block text-xs font-semibold uppercase text-text-soft mb-1">Glosa (Opcional)</label>
+                  <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A] mb-1">Glosa (Opcional)</label>
                   <input
                      type="text"
                      placeholder="Ej: Insumos Médicos"
@@ -914,11 +935,11 @@ export default function AccountingRules() {
                      onChange={(e) => setFormData({ ...formData, glosa: e.target.value })}
                   />
                </div>
-               
+
                {shouldShowCostCenter && (
                    <div>
-                      <label className="block text-xs font-semibold uppercase text-text-soft mb-1">
-                         Centro de Costo {accountRequiresCC ? <span className="text-danger font-bold">* (Obligatorio)</span> : <span className="text-text-soft/70 font-normal">(Opcional)</span>}
+                      <label className="block text-[10px] font-bold uppercase tracking-wider text-[#55607A] mb-1">
+                         Centro de Costo {accountRequiresCC ? <span className="text-[#B91C1C] font-bold">* (Obligatorio)</span> : <span className="text-[#8E9BB5] font-normal">(Opcional)</span>}
                       </label>
 
                       <CostCenterSelect
@@ -933,7 +954,7 @@ export default function AccountingRules() {
                       />
                    </div>
                 )}
-               <div className="flex items-center justify-between gap-3 pt-4 border-t border-border-subtle">
+               <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#E2EAFD]">
                   {editingGroup ? (
                      <button
                         type="button"
@@ -942,28 +963,28 @@ export default function AccountingRules() {
                            setModalOpen(false);
                            setEditingGroup(null);
                         }}
-                        className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10 rounded-xl transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#B91C1C] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-full transition cursor-pointer"
                         title="Eliminar este registro completo"
                      >
-                        <TrashIcon className="w-4 h-4" /> Eliminar Registro
+                        <EliminarIcon className="w-3.5 h-3.5" /> Eliminar Registro
                      </button>
                   ) : <div />}
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                      <button
                         type="button"
                         onClick={() => {
                            setModalOpen(false);
                            setEditingGroup(null);
                         }}
-                        className="px-4 py-2 text-text-soft text-xs font-semibold hover:text-text-main hover:bg-surface-2 rounded-xl transition cursor-pointer"
+                        className="rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-[#0A1A3F] text-xs font-bold px-4 py-2 transition cursor-pointer"
                      >
                         Cancelar
                      </button>
                      <button
                         type="submit"
                         disabled={submitting}
-                        className="px-5 py-2 bg-brand text-white text-xs font-semibold rounded-xl hover:bg-brand-hover shadow-sm transition disabled:opacity-50 cursor-pointer"
+                        className="rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-black px-5 py-2 shadow-sm transition disabled:opacity-50 cursor-pointer"
                      >
                         {submitting ? 'Guardando...' : 'Guardar Regla'}
                      </button>

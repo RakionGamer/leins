@@ -228,15 +228,15 @@ export default function DocumentReconcileModal({
             {/* Header del Documento */}
             <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-[#E2EAFD] space-y-3">
                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2EAFD] pb-2.5">
-                  <div className="flex items-center gap-2">
-                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF]">
+                  <div className="flex flex-wrap items-center gap-2">
+                     <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-black tracking-wide bg-[#1F6BFF] text-white shadow-xs">
                         {doc.doc_type || (isPayroll ? (Number(doc.doc_type_code) === 2002 ? 'Previred' : 'Liquidación') : 'Documento')}
                      </span>
-                     <span className="font-bold font-nunito text-[#0A1A3F] text-sm">
+                     <span className="font-black font-nunito text-[#0A1A3F] text-sm">
                         Folio #{doc.folio || doc.id}
                      </span>
-                     <span className="text-xs text-[#55607A]">
-                        ({fmtDate(doc.date || doc.issue_date)})
+                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-[#E2EAFD] text-[#55607A]">
+                        {fmtDate(doc.date || doc.issue_date)}
                      </span>
                   </div>
                   <div>
@@ -285,22 +285,34 @@ export default function DocumentReconcileModal({
 
             {/* Sección de Movimientos Bancarios Vinculados */}
             {((isPaid && loadingReconciliations) || reconciliations.length > 0) && (
-               <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] uppercase tracking-wider">
-                     <LinkIcon className="w-4 h-4 text-[#1F6BFF]" />
-                     <span>Movimientos Bancarios Vinculados</span>
+               <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                     <div className="flex items-center gap-2 text-xs font-black font-nunito text-[#0A1A3F]">
+                        <span className="h-6 w-6 rounded-lg bg-[#EFF3FF] text-[#1F6BFF] flex items-center justify-center">
+                           <LinkIcon className="w-3.5 h-3.5" />
+                        </span>
+                        <span>Movimientos Bancarios Vinculados</span>
+                        {!loadingReconciliations && reconciliations.length > 0 && (
+                           <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-black bg-[#1F6BFF] text-white tabular-nums">
+                              {reconciliations.length}
+                           </span>
+                        )}
+                     </div>
                   </div>
 
                   {loadingReconciliations ? (
-                     <div className="rounded-2xl border border-[#DCE6FF] bg-[#EEF3FF]/60 p-4 flex items-center justify-between animate-pulse">
-                        <div className="space-y-2">
-                           <div className="h-4 w-48 bg-[#DCE6FF] rounded-md"></div>
-                           <div className="h-3 w-64 bg-[#E2EAFD] rounded-md"></div>
+                     <div className="rounded-2xl border border-[#E2EAFD] bg-white p-4 flex items-center justify-between animate-pulse shadow-xs">
+                        <div className="flex items-center gap-3">
+                           <div className="h-10 w-10 rounded-xl bg-[#EFF3FF]" />
+                           <div className="space-y-2">
+                              <div className="h-3.5 w-44 bg-[#EFF3FF] rounded-md" />
+                              <div className="h-3 w-60 bg-[#F8FAFF] rounded-md" />
+                           </div>
                         </div>
-                        <div className="h-8 w-24 bg-[#DCE6FF] rounded-full"></div>
+                        <div className="h-8 w-24 bg-[#EFF3FF] rounded-full" />
                      </div>
                   ) : (
-                     <div className="divide-y divide-[#DCE6FF] rounded-2xl border border-[#DCE6FF] bg-[#F5F8FE] p-3.5 space-y-2">
+                     <div className="space-y-2.5">
                         {reconciliations.map((rec) => {
                            const bankName = rec.bank_name || rec.bank_account?.bank_name || 'Banco';
                            const accountLabel = rec.account_label || '';
@@ -309,30 +321,51 @@ export default function DocumentReconcileModal({
                            const txAmount = rec.amount_applied || rec.bank_amount || rec.amount;
 
                            return (
-                              <div key={rec.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 first:pt-0">
-                                 <div className="space-y-0.5 text-xs">
-                                    <div className="font-bold text-[#0A1A3F] flex flex-wrap items-center gap-2">
-                                       <BuildingLibraryIcon className="w-4 h-4 text-[#1F6BFF] shrink-0" />
-                                       <span>{bankName}</span>
-                                       {accountLabel && <span className="font-mono text-[#55607A] text-[11px]">• {accountLabel}</span>}
-                                       {txDate && <span className="font-mono text-[#55607A] text-[11px]">• {fmtDate(txDate)}</span>}
+                              <div
+                                 key={rec.id}
+                                 className="rounded-2xl border border-[#E2EAFD] bg-white p-4 shadow-xs hover:border-[#1F6BFF]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                              >
+                                 <div className="flex items-start gap-3 min-w-0 flex-1">
+                                    <div className="h-10 w-10 rounded-xl bg-[#EFF3FF] text-[#1F6BFF] flex items-center justify-center shrink-0">
+                                       <BuildingLibraryIcon className="w-5 h-5" />
                                     </div>
-                                    {txDesc && (
-                                       <div className="text-[#55607A] text-[11.5px] truncate max-w-[380px]" title={txDesc}>
-                                          {txDesc}
+                                    <div className="space-y-1 min-w-0 flex-1">
+                                       <div className="flex flex-wrap items-center gap-1.5">
+                                          <span className="font-black font-nunito text-sm text-[#0A1A3F]">{bankName}</span>
+                                          {accountLabel && (
+                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F8FAFF] border border-[#E2EAFD] text-[#55607A] font-mono">
+                                                {accountLabel}
+                                             </span>
+                                          )}
+                                          {txDate && (
+                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF3FF] text-[#1F6BFF] font-mono">
+                                                <CalendarDaysIcon className="w-3 h-3" />
+                                                {fmtDate(txDate)}
+                                             </span>
+                                          )}
                                        </div>
-                                    )}
-                                    <div className="text-[#55607A] font-mono text-[11px]">
-                                       Monto aplicado: <span className="font-bold text-[#0A1A3F]">{clp(txAmount)}</span>
+                                       {txDesc && (
+                                          <div className="text-[#55607A] text-xs truncate" title={txDesc}>
+                                             {txDesc}
+                                          </div>
+                                       )}
                                     </div>
                                  </div>
 
-                                 <div>
+                                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EFF3FF]">
+                                    <div className="sm:text-right">
+                                       <span className="block text-[10px] font-bold uppercase tracking-wider text-[#8E9BB5]">
+                                          Monto aplicado
+                                       </span>
+                                       <span className="font-black font-nunito text-base text-[#1F6BFF] tabular-nums">
+                                          {clp(txAmount)}
+                                       </span>
+                                    </div>
                                     <button
                                        type="button"
                                        onClick={() => handleUnreconcile(rec.id)}
                                        disabled={unreconcilingId === rec.id}
-                                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 rounded-full transition disabled:opacity-50 cursor-pointer shadow-2xs"
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] rounded-full transition disabled:opacity-50 cursor-pointer"
                                        title="Deshacer esta conciliación"
                                     >
                                        <ArrowUturnLeftIcon className="w-3.5 h-3.5" />
@@ -349,14 +382,14 @@ export default function DocumentReconcileModal({
 
             {/* Si ya está pagado/cobrado */}
             {isPaid ? (
-               <div className="p-4 rounded-2xl bg-[#EEF3FF]/60 border border-[#DCE6FF] text-center space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6BFF]">
-                     <CheckCircleIcon className="w-4 h-4" />
+               <div className="px-4 py-3 rounded-2xl bg-[#E8F8F0] border border-[#A7F3D0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#065F46]">
+                     <CheckCircleIcon className="w-4 h-4 text-[#0D7A4E] shrink-0" />
                      <span>{paidNoticeText}</span>
                   </div>
-                  <p className="text-[11.5px] text-[#55607A]">
-                     Para vincularlo a un movimiento diferente, primero haz clic en &quot;Desconciliar&quot; arriba.
-                  </p>
+                  <span className="text-[11px] font-medium text-[#047857]">
+                     Usa &quot;Desconciliar&quot; para reasignar.
+                  </span>
                </div>
             ) : (
                /* Sección de Búsqueda y Sugerencias de Movimientos Bancarios */
