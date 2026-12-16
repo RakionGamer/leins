@@ -113,10 +113,10 @@ class MailService {
                <tr>
                   <td align="center" style="background-color:#FFFFFF;padding:36px 40px 24px 40px;border-bottom:1px solid #EEF3FF;">
                      ${heroImageHtml}
-                     <p style="margin:14px 0 6px 0;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#1F6BFF;">
+                     <p style="margin:14px 0 6px 0;font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#1F6BFF;">
                         PORTAL DE CLIENTES
                      </p>
-                     <h1 style="margin:0;font-size:24px;line-height:1.3;font-weight:800;color:#0A1A3F;letter-spacing:-0.3px;">
+                     <h1 style="margin:0;font-size:23px;line-height:1.3;font-weight:700;color:#0A1A3F;letter-spacing:-0.3px;">
                         Tu gestión contable y financiera, en un solo lugar.
                      </h1>
                   </td>
@@ -125,32 +125,32 @@ class MailService {
                <!-- CUERPO CORPORATIVO -->
                <tr>
                   <td style="padding:32px 40px 28px 40px;">
-                     <p style="margin:0 0 12px 0;font-size:17px;font-weight:800;color:#0A1A3F;">
+                     <p style="margin:0 0 12px 0;font-size:17px;font-weight:600;color:#0A1A3F;">
                         Hola, ${safeName}:
                      </p>
-                     <p style="margin:0 0 24px 0;font-size:14.5px;line-height:1.65;font-weight:600;color:#475569;">
-                        Tu cuenta en <strong style="color:#0A1A3F;">Jeito</strong> ya está habilitada. Desde el portal podrás consultar tus documentos del SII, cartolas bancarias, conciliaciones y remuneraciones en tiempo real.
+                     <p style="margin:0 0 24px 0;font-size:14.5px;line-height:1.65;font-weight:400;color:#475569;">
+                        Tu cuenta en <strong style="color:#0A1A3F;font-weight:600;">Jeito</strong> ya está habilitada. Desde el portal podrás consultar tus documentos del SII, cartolas bancarias, conciliaciones y remuneraciones en tiempo real.
                      </p>
 
                      <!-- CREDENCIALES -->
                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFF;border:1px solid #DCE6FA;border-radius:12px;margin-bottom:26px;">
                         <tr>
                            <td style="padding:20px 22px;">
-                              <p style="margin:0 0 14px 0;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#1F6BFF;">
+                              <p style="margin:0 0 12px 0;font-size:11px;font-weight:600;letter-spacing:1.1px;text-transform:uppercase;color:#1F6BFF;">
                                  CREDENCIALES DE ACCESO
                               </p>
                               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                                  <tr>
-                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:600;color:#64748B;width:36%;">Empresa(s)</td>
-                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:800;color:#0A1A3F;">${safeCompanies}</td>
+                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:400;color:#64748B;width:36%;">Empresa(s)</td>
+                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:600;color:#0A1A3F;">${safeCompanies}</td>
                                  </tr>
                                  <tr>
-                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:600;color:#64748B;">Usuario / Correo</td>
-                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:800;color:#0A1A3F;">${safeUser}</td>
+                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:400;color:#64748B;">Usuario / Correo</td>
+                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:600;color:#0A1A3F;">${safeUser}</td>
                                  </tr>
                                  <tr>
-                                    <td style="padding:10px 0 2px 0;font-size:13px;font-weight:600;color:#64748B;">Contraseña</td>
-                                    <td align="right" style="padding:10px 0 2px 0;font-size:14px;font-weight:800;color:#1F6BFF;font-family:'Courier New',Courier,monospace;">${safePass}</td>
+                                    <td style="padding:10px 0 2px 0;font-size:13px;font-weight:400;color:#64748B;">Contraseña</td>
+                                    <td align="right" style="padding:10px 0 2px 0;font-size:14px;font-weight:600;color:#1F6BFF;font-family:'Courier New',Courier,monospace;">${safePass}</td>
                                  </tr>
                               </table>
                            </td>
@@ -158,23 +158,23 @@ class MailService {
                      </table>
 
                      <!-- PRIMEROS PASOS -->
-                     <p style="margin:0 0 14px 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:#0A1A3F;">
+                     <p style="margin:0 0 12px 0;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:#0A1A3F;">
                         Primeros pasos
                      </p>
                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
                         <tr>
-                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
-                              <strong style="color:#1F6BFF;">1.</strong> <strong style="color:#0A1A3F;">Inicia sesión:</strong> Ingresa con tus credenciales y actualiza tu contraseña desde tu perfil.
+                           <td style="padding:7px 0;font-size:13.5px;line-height:1.55;font-weight:400;color:#475569;">
+                              <strong style="color:#1F6BFF;font-weight:600;">1.</strong> <strong style="color:#0A1A3F;font-weight:600;">Inicia sesión:</strong> Ingresa con tus credenciales y actualiza tu contraseña desde tu perfil.
                            </td>
                         </tr>
                         <tr>
-                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
-                              <strong style="color:#1F6BFF;">2.</strong> <strong style="color:#0A1A3F;">Revisa tus documentos:</strong> Accede a tus facturas de venta, compras y honorarios sincronizados con el SII.
+                           <td style="padding:7px 0;font-size:13.5px;line-height:1.55;font-weight:400;color:#475569;">
+                              <strong style="color:#1F6BFF;font-weight:600;">2.</strong> <strong style="color:#0A1A3F;font-weight:600;">Revisa tus documentos:</strong> Accede a tus facturas de venta, compras y honorarios sincronizados con el SII.
                            </td>
                         </tr>
                         <tr>
-                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
-                              <strong style="color:#1F6BFF;">3.</strong> <strong style="color:#0A1A3F;">Controla tu flujo:</strong> Visualiza cartolas bancarias, pagos pendientes y reportes financieros.
+                           <td style="padding:7px 0;font-size:13.5px;line-height:1.55;font-weight:400;color:#475569;">
+                              <strong style="color:#1F6BFF;font-weight:600;">3.</strong> <strong style="color:#0A1A3F;font-weight:600;">Controla tu flujo:</strong> Visualiza cartolas bancarias, pagos pendientes y reportes financieros.
                            </td>
                         </tr>
                      </table>
@@ -186,7 +186,7 @@ class MailService {
                               <a
                                  href="${safeUrl}"
                                  target="_blank"
-                                 style="display:inline-block;background-color:#1F6BFF;color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:800;padding:14px 36px;border-radius:10px;letter-spacing:0.2px;"
+                                 style="display:inline-block;background-color:#1F6BFF;color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:600;padding:13px 34px;border-radius:10px;letter-spacing:0.2px;"
                               >
                                  Ingresar al Portal
                               </a>
@@ -201,11 +201,11 @@ class MailService {
                   <td style="background-color:#F8FAFF;border-top:1px solid #EEF3FF;padding:20px 40px;">
                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                         <tr>
-                           <td style="font-size:13px;font-weight:800;color:#0A1A3F;">
+                           <td style="font-size:13px;font-weight:700;color:#0A1A3F;">
                               jeito.cl
                            </td>
-                           <td align="right" style="font-size:12px;font-weight:600;color:#64748B;">
-                              Soporte: <a href="mailto:soporte@leinsadvisor.cl" style="color:#1F6BFF;text-decoration:none;font-weight:700;">soporte@leinsadvisor.cl</a>
+                           <td align="right" style="font-size:12px;font-weight:400;color:#64748B;">
+                              Soporte: <a href="mailto:soporte@leinsadvisor.cl" style="color:#1F6BFF;text-decoration:none;font-weight:600;">soporte@leinsadvisor.cl</a>
                            </td>
                         </tr>
                      </table>
