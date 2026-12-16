@@ -196,15 +196,20 @@ export default function DocumentReconcileModal({
 
    const isSale = doc.operation_type === 'INCOME' || [39, 41, 1001].includes(doc.doc_type_code);
    const isHonorarium = [1002].includes(doc.doc_type_code) || String(doc.doc_type || '').toLowerCase().includes('honorario');
+   const isPayroll = [2001, 2002].includes(Number(doc.doc_type_code));
    const counterpartyLabel = isSale
       ? 'Cliente / Razón Social'
       : isHonorarium
       ? 'Prestador / Emisor'
+      : isPayroll
+      ? 'Trabajador / Entidad'
       : 'Proveedor / Razón Social';
    const nameMatchBadgeLabel = isSale
       ? 'Cliente en glosa'
       : isHonorarium
       ? 'Prestador en glosa'
+      : isPayroll
+      ? 'Trabajador en glosa'
       : 'Proveedor en glosa';
    const cartolaSectionTitle = isSale
       ? 'Abonos y transferencias en cartola'
@@ -212,36 +217,38 @@ export default function DocumentReconcileModal({
    const paidStatusLabel = isSale ? 'Cobrado' : 'Pagado';
    const paidNoticeText = isSale
       ? 'Este documento se encuentra totalmente cobrado y conciliado con el banco'
-      : 'Esta factura se encuentra totalmente pagada y conciliada con el banco';
+      : 'Este documento se encuentra totalmente pagado y conciliado con el banco';
 
    const docTotal = Number(doc.total_amount ?? doc.total ?? 0);
    const docRemaining = Number(doc.remaining_amount ?? (isPaid ? 0 : docTotal));
 
    return (
       <Modal isOpen={isOpen} onClose={onClose} title="Conciliación con Banco" maxWidth="max-w-2xl">
-         <div className="space-y-4">
+         <div className="space-y-4 text-[#0A1A3F] font-sans">
             {/* Header del Documento */}
-            <div className="p-4 rounded-2xl bg-surface-1 border border-border-subtle/80 space-y-3">
-               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle/50 pb-2">
+            <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-[#E2EAFD] space-y-3">
+               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2EAFD] pb-2.5">
                   <div className="flex items-center gap-2">
-                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand/10 text-brand ring-1 ring-brand/20">
-                        {doc.doc_type || 'Documento'}
+                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF]">
+                        {doc.doc_type || (isPayroll ? (Number(doc.doc_type_code) === 2002 ? 'Previred' : 'Liquidación') : 'Documento')}
                      </span>
-                     <span className="font-bold text-heading text-sm">
+                     <span className="font-bold font-nunito text-[#0A1A3F] text-sm">
                         Folio #{doc.folio || doc.id}
                      </span>
-                     <span className="text-xs text-text-soft">
+                     <span className="text-xs text-[#55607A]">
                         ({fmtDate(doc.date || doc.issue_date)})
                      </span>
                   </div>
                   <div>
                      {isPaid ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20">
-                           <CheckCircleIcon className="w-3.5 h-3.5" /> {paidStatusLabel}
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF]">
+                           <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                           <span>{paidStatusLabel}</span>
                         </span>
                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20">
-                           Sin conciliar
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#0A1A3F] text-white">
+                           <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                           <span>Sin conciliar</span>
                         </span>
                      )}
                   </div>
@@ -249,26 +256,26 @@ export default function DocumentReconcileModal({
 
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                     <span className="text-text-soft block uppercase tracking-wider text-[10px] font-semibold">
+                     <span className="text-[#55607A] block uppercase tracking-wider text-[10px] font-bold">
                         {counterpartyLabel}
                      </span>
-                     <div className="font-semibold text-heading truncate mt-0.5" title={doc.counterparty_name || doc.client_name}>
-                        {doc.counterparty_name || doc.client_name || '-'}
+                     <div className="font-bold text-[#0A1A3F] truncate mt-0.5" title={doc.counterparty_name || doc.client_name}>
+                        {doc.counterparty_name || doc.client_name || '—'}
                      </div>
-                     <div className="font-mono text-text-soft text-[11px]">
+                     <div className="font-mono text-[#8E9BB5] text-[11px]">
                         RUT: {doc.counterparty_rut || doc.client_rut || 'Sin RUT'}
                      </div>
                   </div>
 
                   <div className="sm:text-right">
-                     <span className="text-text-soft block uppercase tracking-wider text-[10px] font-semibold">
+                     <span className="text-[#55607A] block uppercase tracking-wider text-[10px] font-bold">
                         Monto Total / Pendiente
                      </span>
-                     <div className="text-base font-bold text-heading mt-0.5">
+                     <div className="text-base font-black font-nunito text-[#0A1A3F] tabular-nums mt-0.5">
                         {clp(docTotal)}
                      </div>
                      {!isPaid && docRemaining < docTotal && docRemaining > 0 && (
-                        <div className="text-amber-600 font-semibold text-[11px]">
+                        <div className="text-amber-600 font-bold text-[11px] tabular-nums">
                            Saldo pendiente: {clp(docRemaining)}
                         </div>
                      )}
@@ -279,21 +286,21 @@ export default function DocumentReconcileModal({
             {/* Sección de Movimientos Bancarios Vinculados */}
             {((isPaid && loadingReconciliations) || reconciliations.length > 0) && (
                <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-text-soft uppercase tracking-wider">
-                     <LinkIcon className="w-4 h-4 text-emerald-600" />
-                     Movimientos Bancarios Vinculados
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] uppercase tracking-wider">
+                     <LinkIcon className="w-4 h-4 text-[#1F6BFF]" />
+                     <span>Movimientos Bancarios Vinculados</span>
                   </div>
 
                   {loadingReconciliations ? (
-                     <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 flex items-center justify-between animate-pulse">
+                     <div className="rounded-2xl border border-[#DCE6FF] bg-[#EEF3FF]/60 p-4 flex items-center justify-between animate-pulse">
                         <div className="space-y-2">
-                           <div className="h-4 w-48 bg-emerald-500/20 rounded-md"></div>
-                           <div className="h-3 w-64 bg-emerald-500/10 rounded-md"></div>
+                           <div className="h-4 w-48 bg-[#DCE6FF] rounded-md"></div>
+                           <div className="h-3 w-64 bg-[#E2EAFD] rounded-md"></div>
                         </div>
-                        <div className="h-8 w-24 bg-emerald-500/10 rounded-xl"></div>
+                        <div className="h-8 w-24 bg-[#DCE6FF] rounded-full"></div>
                      </div>
                   ) : (
-                     <div className="divide-y divide-border-subtle/50 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+                     <div className="divide-y divide-[#DCE6FF] rounded-2xl border border-[#DCE6FF] bg-[#F5F8FE] p-3.5 space-y-2">
                         {reconciliations.map((rec) => {
                            const bankName = rec.bank_name || rec.bank_account?.bank_name || 'Banco';
                            const accountLabel = rec.account_label || '';
@@ -304,19 +311,19 @@ export default function DocumentReconcileModal({
                            return (
                               <div key={rec.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 first:pt-0">
                                  <div className="space-y-0.5 text-xs">
-                                    <div className="font-semibold text-heading flex flex-wrap items-center gap-2">
-                                       <BuildingLibraryIcon className="w-4 h-4 text-brand shrink-0" />
+                                    <div className="font-bold text-[#0A1A3F] flex flex-wrap items-center gap-2">
+                                       <BuildingLibraryIcon className="w-4 h-4 text-[#1F6BFF] shrink-0" />
                                        <span>{bankName}</span>
-                                       {accountLabel && <span className="font-mono text-text-soft text-[11px]">• {accountLabel}</span>}
-                                       {txDate && <span className="font-mono text-text-soft text-[11px]">• {fmtDate(txDate)}</span>}
+                                       {accountLabel && <span className="font-mono text-[#55607A] text-[11px]">• {accountLabel}</span>}
+                                       {txDate && <span className="font-mono text-[#55607A] text-[11px]">• {fmtDate(txDate)}</span>}
                                     </div>
                                     {txDesc && (
-                                       <div className="text-text-main text-[11.5px] truncate max-w-[380px]" title={txDesc}>
+                                       <div className="text-[#55607A] text-[11.5px] truncate max-w-[380px]" title={txDesc}>
                                           {txDesc}
                                        </div>
                                     )}
-                                    <div className="text-text-soft font-mono text-[11px]">
-                                       Monto pagado: <span className="font-bold text-heading">{clp(txAmount)}</span>
+                                    <div className="text-[#55607A] font-mono text-[11px]">
+                                       Monto aplicado: <span className="font-bold text-[#0A1A3F]">{clp(txAmount)}</span>
                                     </div>
                                  </div>
 
@@ -325,7 +332,7 @@ export default function DocumentReconcileModal({
                                        type="button"
                                        onClick={() => handleUnreconcile(rec.id)}
                                        disabled={unreconcilingId === rec.id}
-                                       className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger/10 border border-danger/20 rounded-xl transition disabled:opacity-50 cursor-pointer"
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-rose-600 bg-white hover:bg-rose-50 border border-rose-200 rounded-full transition disabled:opacity-50 cursor-pointer shadow-2xs"
                                        title="Deshacer esta conciliación"
                                     >
                                        <ArrowUturnLeftIcon className="w-3.5 h-3.5" />
@@ -340,53 +347,52 @@ export default function DocumentReconcileModal({
                </div>
             )}
 
-            {/* Si ya está pagado/cobrado: Mostramos aviso informativo y NO mostramos la búsqueda de cartola */}
+            {/* Si ya está pagado/cobrado */}
             {isPaid ? (
-               <div className="p-4 rounded-2xl bg-surface-1 border border-border-subtle/70 text-center space-y-1">
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+               <div className="p-4 rounded-2xl bg-[#EEF3FF]/60 border border-[#DCE6FF] text-center space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1F6BFF]">
                      <CheckCircleIcon className="w-4 h-4" />
                      <span>{paidNoticeText}</span>
                   </div>
-                  <p className="text-[11.5px] text-text-soft">
-                     Para vincularla a un movimiento diferente, primero haz clic en &quot;Desconciliar&quot; en el movimiento superior.
+                  <p className="text-[11.5px] text-[#55607A]">
+                     Para vincularlo a un movimiento diferente, primero haz clic en &quot;Desconciliar&quot; arriba.
                   </p>
                </div>
             ) : (
-               /* Sección de Búsqueda y Sugerencias de Movimientos Bancarios (Solo cuando está Sin Conciliar) */
+               /* Sección de Búsqueda y Sugerencias de Movimientos Bancarios */
                <div className="space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                     <div className="flex items-center gap-1.5 text-xs font-semibold text-text-soft uppercase tracking-wider">
-                        <SparklesIcon className="w-4 h-4 text-brand" />
-                        {cartolaSectionTitle}
+                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#55607A] uppercase tracking-wider">
+                        <SparklesIcon className="w-4 h-4 text-[#1F6BFF]" />
+                        <span>{cartolaSectionTitle}</span>
                      </div>
 
                      <div className="relative w-full sm:w-64">
                         <input
                            type="text"
-                           className="w-full h-9 pl-8 pr-3 text-xs rounded-xl border border-border-subtle bg-bg-content text-text-main placeholder-text-soft/70 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition shadow-sm"
+                           className="w-full h-9 pl-8 pr-3 text-xs rounded-full border border-[#DCE6FF] bg-[#F5F8FE] text-[#0A1A3F] placeholder-[#8E9BB5] focus:outline-none focus:border-[#1F6BFF] focus:bg-white transition"
                            placeholder="Buscar por monto o glosa..."
                            value={searchQuery}
                            onChange={(e) => setSearchQuery(e.target.value)}
                         />
-                        <MagnifyingGlassIcon className="w-3.5 h-3.5 text-text-soft absolute left-2.5 top-2.5" />
+                        <MagnifyingGlassIcon className="w-3.5 h-3.5 text-[#8E9BB5] absolute left-3 top-2.5" />
                      </div>
                   </div>
 
                   {loadingCandidates ? (
-                     <div className="p-8 text-center text-brand font-medium text-xs flex items-center justify-center gap-2">
+                     <div className="p-8 text-center text-[#1F6BFF] font-semibold text-xs flex items-center justify-center gap-2">
                         <ArrowPathIcon className="w-4 h-4 animate-spin" />
-                        Buscando coincidencias en la cartola bancaria...
+                        <span>Buscando coincidencias en la cartola bancaria...</span>
                      </div>
                   ) : candidates.length === 0 ? (
-                     <div className="p-8 text-center bg-surface-1 rounded-2xl border border-border-subtle text-text-soft text-xs space-y-1">
-                        <p className="font-semibold text-text-main">No se encontraron cargos bancarios pendientes coincidentes.</p>
+                     <div className="p-8 text-center bg-[#F8FAFF] rounded-2xl border border-[#E2EAFD] text-[#55607A] text-xs space-y-1">
+                        <p className="font-bold text-[#0A1A3F]">No se encontraron movimientos bancarios pendientes coincidentes.</p>
                         <p>Puedes ingresar palabras clave o el monto en el buscador superior para revisar la cartola.</p>
                      </div>
                   ) : (
-                     <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+                     <div className="space-y-2 max-h-72 overflow-y-auto pr-1 light-scrollbar">
                         {candidates.map((cand) => {
                            const isReconciling = reconcilingId === cand.id;
-                           // Coincide casi todo: mismo monto + (coincide RUT o nombre de proveedor en glosa)
                            const isBestSuggestion = bestCandidateId === cand.id;
 
                            return (
@@ -394,40 +400,39 @@ export default function DocumentReconcileModal({
                                  key={cand.id}
                                  className={`p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group ${
                                     isBestSuggestion
-                                       ? 'border-emerald-500/50 bg-emerald-500/[0.04] ring-1 ring-emerald-500/25 hover:border-emerald-500/70 hover:bg-emerald-500/[0.07]'
-                                       : 'border-border-subtle/70 bg-surface-1 hover:border-brand/40'
+                                       ? 'border-[#1F6BFF]/40 bg-[#EEF3FF]/60 ring-1 ring-[#1F6BFF]/15 hover:border-[#1F6BFF]/70'
+                                       : 'border-[#E2EAFD] bg-white hover:border-[#1F6BFF]/40 hover:bg-[#F8FAFF]'
                                  }`}
                               >
                                  <div className="space-y-1.5 text-xs flex-1 min-w-0">
-                                    {/* Badges de Coincidencia (copiando el estilo de píldora de la tabla, sin iconos) */}
                                     <div className="flex flex-wrap items-center gap-1.5">
                                        {isBestSuggestion && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shadow-xs">
+                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1F6BFF] text-white shadow-2xs">
                                              Mejor sugerencia
                                           </span>
                                        )}
                                        {cand.is_exact_amount && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20">
+                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
                                              Mismo monto
                                           </span>
                                        )}
                                        {cand.is_rut_match && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 ring-1 ring-sky-500/20">
+                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF3FF] text-[#1F6BFF]">
                                              Coincide RUT
                                           </span>
                                        )}
                                        {cand.is_name_match && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-600 ring-1 ring-purple-500/20">
-                                             Proveedor en glosa
+                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
+                                             {nameMatchBadgeLabel}
                                           </span>
                                        )}
                                     </div>
 
-                                    <div className="font-semibold text-heading truncate text-sm" title={cand.description}>
+                                    <div className="font-bold text-[#0A1A3F] truncate text-sm font-nunito" title={cand.description}>
                                        {cand.description || '(Sin descripción)'}
                                     </div>
 
-                                    <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-text-soft font-mono">
+                                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#55607A] font-mono">
                                        <span>{fmtDate(cand.issue_date)}</span>
                                        <span>•</span>
                                        <span>{cand.account_label || 'Cuenta Bancaria'}</span>
@@ -442,11 +447,11 @@ export default function DocumentReconcileModal({
 
                                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 shrink-0">
                                     <div className="text-right">
-                                       <div className={`text-base font-bold font-mono ${isBestSuggestion ? 'text-emerald-600' : 'text-brand'}`}>
+                                       <div className="text-base font-black font-nunito text-[#1F6BFF] tabular-nums">
                                           {clp(cand.remaining_amount || cand.amount)}
                                        </div>
                                        {cand.remaining_amount < cand.amount && (
-                                          <div className="text-[10px] text-text-soft">
+                                          <div className="text-[10px] text-[#55607A]">
                                              Total: {clp(cand.amount)}
                                           </div>
                                        )}
@@ -456,21 +461,17 @@ export default function DocumentReconcileModal({
                                        type="button"
                                        onClick={() => handleReconcile(cand)}
                                        disabled={isReconciling || Boolean(reconcilingId)}
-                                       className={`px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer ${
-                                          isBestSuggestion
-                                             ? 'bg-emerald-600 hover:bg-emerald-700'
-                                             : 'bg-brand hover:opacity-90'
-                                       }`}
+                                       className="px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#1F6BFF] hover:bg-[#1657D7] shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
                                     >
                                        {isReconciling ? (
                                           <>
                                              <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
-                                             Conciliando...
+                                             <span>Conciliando...</span>
                                           </>
                                        ) : (
                                           <>
                                              <LinkIcon className="w-3.5 h-3.5" />
-                                             Conciliar
+                                             <span>Conciliar</span>
                                           </>
                                        )}
                                     </button>
@@ -483,11 +484,11 @@ export default function DocumentReconcileModal({
                </div>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-border-subtle/50">
+            <div className="flex justify-end pt-3 border-t border-[#EFF3FF]">
                <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-text-soft hover:text-heading bg-surface-2 transition cursor-pointer"
+                  className="px-5 py-2 rounded-full text-xs font-bold text-[#55607A] hover:text-[#0A1A3F] hover:bg-[#EEF3FF] border border-[#E2EAFD] bg-white transition cursor-pointer"
                >
                   Cerrar
                </button>

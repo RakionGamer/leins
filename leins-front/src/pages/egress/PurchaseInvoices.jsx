@@ -821,64 +821,57 @@ export default function PurchaseInvoicesAdapted() {
                                     <button
                                        type="button"
                                        onClick={() => handleOpenReconcile(r)}
-                                       className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors cursor-pointer"
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE5FF] transition-colors cursor-pointer shadow-xs"
                                        title="Ver movimientos bancarios vinculados o desconciliar"
                                     >
-                                       Pagado
+                                       <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                                       <span>Pagado</span>
                                     </button>
                                  ) : (
                                     <button
                                        type="button"
                                        onClick={() => handleOpenReconcile(r)}
-                                       className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors cursor-pointer"
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#0A1A3F] text-white hover:bg-[#13285C] transition-colors cursor-pointer shadow-xs"
                                        title={r.remaining_amount ? `Pendiente: ${clp(r.remaining_amount)} • Clic para conciliar` : 'Clic para conciliar'}
                                     >
-                                       Sin conciliar
+                                       <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                                       <span>Sin conciliar</span>
                                     </button>
                                  )}
                               </td>
                               <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                  {r.is_classified ? (
                                     <button
-                                        type="button"
-                                        onClick={() => handleQuickClassify(r)}
-                                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer shadow-none active:scale-95 text-left ${
+                                       type="button"
+                                       onClick={() => handleQuickClassify(r)}
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE5FF] transition-colors cursor-pointer shadow-xs"
+                                       title={
                                           r.is_exception
-                                             ? 'bg-purple-100 text-purple-700 hover:bg-purple-200'
-                                             : 'bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE7FF]'
-                                       }`}
-                                        title={
-                                           r.is_exception
-                                              ? 'Excepción asignada a esta factura (clic para ver o cambiar)'
-                                              : 'Regla general de proveedor (clic para ver o cambiar)'
-                                        }
-                                     >
-                                        <span className="font-mono">{r.accounting_account?.code || 'Clasificado'}</span>
-                                        {r.accounting_account?.name && (
-                                           <span className={`text-[11px] font-normal truncate max-w-[130px] ${
-                                              r.is_exception ? 'text-purple-700/85' : 'text-text-soft'
-                                           }`}>
-                                              {r.accounting_account.name}
-                                           </span>
-                                        )}
-                                     </button>
+                                             ? `Excepción asignada: ${r.accounting_account?.code || ''} ${r.accounting_account?.name || ''}`
+                                             : (r.accounting_account?.name || 'Clasificado')
+                                       }
+                                    >
+                                       <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                                       <span>{r.accounting_account?.code || 'Clasificado'}</span>
+                                    </button>
                                  ) : (
                                     <button
                                        type="button"
                                        onClick={() => handleQuickClassify(r)}
-                                       className="inline-flex items-center justify-center px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 hover:bg-amber-200 transition-colors cursor-pointer"
+                                       className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold border-2 border-[#C3D4FA] bg-[#EEF3FF] text-[#0A1A3F] hover:bg-[#E2ECFF] transition-colors cursor-pointer shadow-xs"
                                        title="Clic para clasificar con cuenta contable"
                                     >
+                                       <svg className="w-3 h-3 shrink-0" viewBox="0 0 16 16" fill="none">
+                                          <circle cx="8" cy="8" r="4.5" stroke="#0A1A3F" strokeWidth="2.75" />
+                                       </svg>
                                        <span>Sin clasificar</span>
                                     </button>
                                  )}
                               </td>
                               <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                                 <div className="inline-flex items-center gap-1 justify-center">
-                                    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                                       r.source === 'MANUAL' ? 'bg-purple-100 text-purple-700' : 'bg-[#EEF3FF] text-[#1F6BFF]'
-                                    }`}>
-                                       {r.source || 'SII'}
+                                 <div className="inline-flex items-center gap-1.5 justify-center">
+                                    <span className="bg-[#EEF3FF] text-[#55607A] text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+                                       {r.source === 'MANUAL' ? 'Manual' : 'SII'}
                                     </span>
                                     {r.source === 'MANUAL' && (
                                        <div className="flex items-center gap-0.5">
