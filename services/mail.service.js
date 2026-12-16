@@ -84,12 +84,12 @@ class MailService {
       const safeUrl = escapeHtml(portalUrl);
       const safePass = escapeHtml(String(temporaryPassword || '').trim());
 
-      const gifPath = path.resolve(__dirname, '..', 'public', 'assets', 'jeito-morph.gif');
-      const hasGif = fs.existsSync(gifPath);
+      const logoPath = path.resolve(__dirname, '..', 'public', 'assets', 'jeito-logo.png');
+      const hasLogo = fs.existsSync(logoPath);
 
-      const heroImageHtml = hasGif
-         ? `<img src="cid:jeito-morph" width="240" height="120" alt="Jeito" style="display:block;border:0;outline:none;margin:0 auto;" />`
-         : `<div style="font-size:32px;font-weight:900;color:#0A1A3F;margin:0 auto;letter-spacing:-0.5px;">jeito</div>`;
+      const heroImageHtml = hasLogo
+         ? `<img src="cid:jeito-logo" width="160" height="70" alt="Jeito" style="display:block;border:0;outline:none;margin:0 auto;" />`
+         : `<div style="font-size:32px;font-weight:700;color:#0A1A3F;margin:0 auto;letter-spacing:-0.5px;">jeito</div>`;
 
       const html = `<!DOCTYPE html>
 <html lang="es">
@@ -224,13 +224,13 @@ class MailService {
          to,
          subject: '¡Bienvenido a Jeito! Acceso a tu Portal de Clientes',
          html,
-         ...(hasGif
+         ...(hasLogo
             ? {
                  attachments: [
                     {
-                       filename: 'jeito-morph.gif',
-                       path: gifPath,
-                       cid: 'jeito-morph',
+                       filename: 'jeito-logo.png',
+                       path: logoPath,
+                       cid: 'jeito-logo',
                     },
                  ],
               }
