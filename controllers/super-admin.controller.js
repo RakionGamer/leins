@@ -472,6 +472,18 @@ const sendClientWelcomeEmail = asyncHandler(async (req, res) => {
       throw boom.badRequest('El cliente no tiene un email configurado');
    }
 
+   // Si no se especificó clave, generamos una temporal y la asignamos en el sistema para que sea visible y válida
+   const cleanInputPass = temporaryPassword && String(temporaryPassword).trim();
+   const finalPassword = cleanInputPass || `Jeito${Math.floor(1000 + Math.random() * 9000)}!`;
+
+   if (!cleanInputPass) {
+      await service.updateClientUser({
+         actorId,
+         userId,
+         password: finalPassword,
+      });
+   }
+
    const fullName = [client.name, client.last_name].filter(Boolean).join(' ').trim();
    const companies = (client.entities || [])
       .map((e) => e.name || e.legal_name)
@@ -483,7 +495,8 @@ const sendClientWelcomeEmail = asyncHandler(async (req, res) => {
       clientName: fullName || client.username,
       companiesText,
       username: client.username || client.email,
-      temporaryPassword: temporaryPassword || null,
+      temporaryPassword: finalPassword,
+      portalUrl: 'https://jeito.cl/login',
    });
 
    logInfo('CLIENT_WELCOME_EMAIL_SENT', {

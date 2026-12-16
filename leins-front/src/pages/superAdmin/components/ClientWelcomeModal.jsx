@@ -81,12 +81,12 @@ export default function ClientWelcomeModal({ isOpen, onClose, client }) {
 
             <FormInput
                label="Clave temporal a incluir (opcional)"
-               placeholder="Déjalo vacío si ya tiene su clave"
+               placeholder="Déjalo vacío para generar una automáticamente"
                value={temporaryPassword}
                onChange={(e) => setTemporaryPassword(e.target.value)}
             />
             <p className="text-[11px] text-[#55607A] -mt-2">
-               Por seguridad, las contraseñas están encriptadas. Si la ingresas aquí, se mostrará en la plantilla de bienvenida; si la dejas vacía, se le indicará usar su clave actual o recuperarla.
+               Si ingresas una clave aquí, se mostrará tal cual en el correo. Si lo dejas vacío, se generará una clave temporal nueva automáticamente y se actualizará en la cuenta del cliente para que pueda ingresar de inmediato.
             </p>
 
             <div className="pt-3 border-t border-[#E2EAFD] flex items-center justify-end gap-3">

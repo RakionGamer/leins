@@ -70,8 +70,8 @@ class MailService {
       clientName,
       companiesText,
       username,
-      temporaryPassword = null,
-      portalUrl = `${(config.frontendUrl || 'https://app.leinsadvisor.cl').replace(/\/$/, '')}/portal/login`,
+      temporaryPassword,
+      portalUrl = 'https://jeito.cl/login',
    }) {
       if (!this.transporter) {
          logInfo('MAIL_WELCOME_MOCK', { to, username, companiesText });
@@ -82,31 +82,14 @@ class MailService {
       const safeCompanies = escapeHtml(companiesText || 'Tu empresa');
       const safeUser = escapeHtml(username || to);
       const safeUrl = escapeHtml(portalUrl);
-      const hasTempPass = Boolean(temporaryPassword && String(temporaryPassword).trim());
-      const safePass = hasTempPass ? escapeHtml(String(temporaryPassword).trim()) : null;
+      const safePass = escapeHtml(String(temporaryPassword || '').trim());
 
       const gifPath = path.resolve(__dirname, '..', 'public', 'assets', 'jeito-morph.gif');
       const hasGif = fs.existsSync(gifPath);
 
       const heroImageHtml = hasGif
-         ? `<img src="cid:jeito-morph" width="180" height="90" alt="Jeito" style="display:block;border:0;outline:none;margin:0 auto 14px auto;" />`
-         : `<div style="font-size:28px;font-weight:900;color:#FFFFFF;margin:0 auto 14px auto;">jeito</div>`;
-
-      const passwordRowHtml = safePass
-         ? `
-                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border:1px solid #DCE6FA;border-radius:10px;">
-                                 <tr>
-                                    <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:#55607A;">Clave temporal</td>
-                                    <td align="right" style="padding:10px 14px;font-size:13px;font-weight:800;color:#0A1A3F;">${safePass}</td>
-                                 </tr>
-                              </table>`
-         : `
-                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border:1px solid #DCE6FA;border-radius:10px;">
-                                 <tr>
-                                    <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:#55607A;">Contraseña</td>
-                                    <td align="right" style="padding:10px 14px;font-size:12.5px;font-weight:700;color:#0A1A3F;">Tu clave asignada (o usa &ldquo;¿Olvidaste tu contraseña?&rdquo;)</td>
-                                 </tr>
-                              </table>`;
+         ? `<img src="cid:jeito-morph" width="240" height="120" alt="Jeito" style="display:block;border:0;outline:none;margin:0 auto;" />`
+         : `<div style="font-size:32px;font-weight:900;color:#0A1A3F;margin:0 auto;letter-spacing:-0.5px;">jeito</div>`;
 
       const html = `<!DOCTYPE html>
 <html lang="es">
@@ -115,115 +98,120 @@ class MailService {
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>Bienvenido a Jeito</title>
    <!--[if !mso]><!-->
-   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+   <style type="text/css">
+      @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+   </style>
    <!--<![endif]-->
 </head>
-<body style="margin:0;padding:0;background-color:#EEF4FF;font-family:'Nunito',Arial,Helvetica,sans-serif;color:#0A1A3F;">
-   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EEF4FF;padding:32px 16px;">
+<body style="margin:0;padding:0;background-color:#F4F7FC;font-family:'Nunito',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A1A3F;-webkit-font-smoothing:antialiased;">
+   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F7FC;padding:40px 16px;">
       <tr>
          <td align="center">
-            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:24px;border:1px solid #DCE6FA;overflow:hidden;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:16px;border:1px solid #E2EAFD;overflow:hidden;">
+
+               <!-- HEADER LIMPIO BLANCO CON GIF GRANDE -->
                <tr>
-                  <td align="center" style="background-color:#0D2459;padding:36px 32px 32px 32px;">
+                  <td align="center" style="background-color:#FFFFFF;padding:36px 40px 24px 40px;border-bottom:1px solid #EEF3FF;">
                      ${heroImageHtml}
-                     <p style="margin:0 0 8px 0;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#93C5FD;">
-                        BIENVENIDO A JEITO
+                     <p style="margin:14px 0 6px 0;font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#1F6BFF;">
+                        PORTAL DE CLIENTES
                      </p>
-                     <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:900;color:#FFFFFF;">
-                        Tu gestión contable y financiera, <span style="color:#60A5FA;">más simple.</span>
+                     <h1 style="margin:0;font-size:24px;line-height:1.3;font-weight:800;color:#0A1A3F;letter-spacing:-0.3px;">
+                        Tu gestión contable y financiera, en un solo lugar.
                      </h1>
                   </td>
                </tr>
+
+               <!-- CUERPO CORPORATIVO -->
                <tr>
-                  <td style="padding:32px 36px 28px 36px;">
-                     <h2 style="margin:0 0 10px 0;font-size:22px;font-weight:900;color:#0A1A3F;">
-                        ¡Hola, ${safeName}!
-                     </h2>
-                     <p style="margin:0 0 22px 0;font-size:14.5px;line-height:1.55;font-weight:600;color:#55607A;">
-                        Ya habilitamos tu acceso al Portal de Clientes de <strong style="color:#0A1A3F;">Jeito</strong> para que revises tus facturas del SII, cartolas bancarias, conciliaciones y remuneraciones en un solo lugar.
+                  <td style="padding:32px 40px 28px 40px;">
+                     <p style="margin:0 0 12px 0;font-size:17px;font-weight:800;color:#0A1A3F;">
+                        Hola, ${safeName}:
+                     </p>
+                     <p style="margin:0 0 24px 0;font-size:14.5px;line-height:1.65;font-weight:600;color:#475569;">
+                        Tu cuenta en <strong style="color:#0A1A3F;">Jeito</strong> ya está habilitada. Desde el portal podrás consultar tus documentos del SII, cartolas bancarias, conciliaciones y remuneraciones en tiempo real.
                      </p>
 
-                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFF;border:1px solid #E2EAFD;border-radius:16px;margin-bottom:24px;">
+                     <!-- CREDENCIALES -->
+                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAFF;border:1px solid #DCE6FA;border-radius:12px;margin-bottom:26px;">
                         <tr>
-                           <td style="padding:18px 20px;">
-                              <p style="margin:0 0 12px 0;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#1F6BFF;">
-                                 TUS CREDENCIALES DE ACCESO
+                           <td style="padding:20px 22px;">
+                              <p style="margin:0 0 14px 0;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#1F6BFF;">
+                                 CREDENCIALES DE ACCESO
                               </p>
-                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border:1px solid #DCE6FA;border-radius:10px;margin-bottom:8px;">
+                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
                                  <tr>
-                                    <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:#55607A;">Empresa(s)</td>
-                                    <td align="right" style="padding:10px 14px;font-size:13px;font-weight:800;color:#0A1A3F;">${safeCompanies}</td>
+                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:600;color:#64748B;width:36%;">Empresa(s)</td>
+                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:800;color:#0A1A3F;">${safeCompanies}</td>
+                                 </tr>
+                                 <tr>
+                                    <td style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13px;font-weight:600;color:#64748B;">Usuario / Correo</td>
+                                    <td align="right" style="padding:10px 0;border-bottom:1px solid #E6EEFC;font-size:13.5px;font-weight:800;color:#0A1A3F;">${safeUser}</td>
+                                 </tr>
+                                 <tr>
+                                    <td style="padding:10px 0 2px 0;font-size:13px;font-weight:600;color:#64748B;">Contraseña</td>
+                                    <td align="right" style="padding:10px 0 2px 0;font-size:14px;font-weight:800;color:#1F6BFF;font-family:'Courier New',Courier,monospace;">${safePass}</td>
                                  </tr>
                               </table>
-                              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFFFF;border:1px solid #DCE6FA;border-radius:10px;margin-bottom:8px;">
-                                 <tr>
-                                    <td style="padding:10px 14px;font-size:12.5px;font-weight:700;color:#55607A;">Usuario / Correo</td>
-                                    <td align="right" style="padding:10px 14px;font-size:13px;font-weight:800;color:#0A1A3F;">${safeUser}</td>
-                                 </tr>
-                              </table>
-                              ${passwordRowHtml}
                            </td>
                         </tr>
                      </table>
 
-                     <p style="margin:0 0 12px 0;font-size:14px;font-weight:800;color:#0A1A3F;">
-                        ¿Cómo empezar en 3 pasos?
+                     <!-- PRIMEROS PASOS -->
+                     <p style="margin:0 0 14px 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:#0A1A3F;">
+                        Primeros pasos
                      </p>
-                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAFCFF;border:1px solid #E8EFFD;border-radius:12px;margin-bottom:8px;">
+                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:28px;">
                         <tr>
-                           <td style="padding:12px 14px;">
-                              <strong style="color:#1F6BFF;">1. Inicia sesión:</strong>
-                              <span style="font-size:13px;color:#55607A;"> Ingresa al portal con tu usuario y actualiza tu contraseña en tu perfil.</span>
+                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
+                              <strong style="color:#1F6BFF;">1.</strong> <strong style="color:#0A1A3F;">Inicia sesión:</strong> Ingresa con tus credenciales y actualiza tu contraseña desde tu perfil.
                            </td>
                         </tr>
-                     </table>
-                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAFCFF;border:1px solid #E8EFFD;border-radius:12px;margin-bottom:8px;">
                         <tr>
-                           <td style="padding:12px 14px;">
-                              <strong style="color:#1F6BFF;">2. Revisa tus documentos:</strong>
-                              <span style="font-size:13px;color:#55607A;"> Consulta facturas de venta, compras y honorarios sincronizados con el SII.</span>
+                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
+                              <strong style="color:#1F6BFF;">2.</strong> <strong style="color:#0A1A3F;">Revisa tus documentos:</strong> Accede a tus facturas de venta, compras y honorarios sincronizados con el SII.
                            </td>
                         </tr>
-                     </table>
-                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FAFCFF;border:1px solid #E8EFFD;border-radius:12px;margin-bottom:24px;">
                         <tr>
-                           <td style="padding:12px 14px;">
-                              <strong style="color:#1F6BFF;">3. Concilia y controla:</strong>
-                              <span style="font-size:13px;color:#55607A;"> Visualiza tus cartolas bancarias, pagos pendientes y estado financiero.</span>
+                           <td style="padding:8px 0;font-size:13.5px;line-height:1.55;color:#475569;">
+                              <strong style="color:#1F6BFF;">3.</strong> <strong style="color:#0A1A3F;">Controla tu flujo:</strong> Visualiza cartolas bancarias, pagos pendientes y reportes financieros.
                            </td>
                         </tr>
                      </table>
 
+                     <!-- BOTÓN CTA -->
                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                         <tr>
                            <td align="center">
                               <a
                                  href="${safeUrl}"
                                  target="_blank"
-                                 style="display:block;width:100%;background-color:#1F6BFF;color:#FFFFFF;text-decoration:none;font-size:15px;font-weight:800;padding:15px 24px;border-radius:999px;text-align:center;"
+                                 style="display:inline-block;background-color:#1F6BFF;color:#FFFFFF;text-decoration:none;font-size:14.5px;font-weight:800;padding:14px 36px;border-radius:10px;letter-spacing:0.2px;"
                               >
-                                 Ingresar al Portal de Clientes →
+                                 Ingresar al Portal
                               </a>
                            </td>
                         </tr>
                      </table>
                   </td>
                </tr>
+
+               <!-- FOOTER -->
                <tr>
-                  <td style="background-color:#F8FAFF;border-top:1px solid #E2EAFD;padding:18px 36px;">
+                  <td style="background-color:#F8FAFF;border-top:1px solid #EEF3FF;padding:20px 40px;">
                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                         <tr>
-                           <td style="font-size:16px;font-weight:900;color:#0A1A3F;">
-                              jeito
+                           <td style="font-size:13px;font-weight:800;color:#0A1A3F;">
+                              jeito.cl
                            </td>
-                           <td align="right" style="font-size:12px;font-weight:700;color:#55607A;">
-                              ¿Dudas con tu acceso?<br />
-                              <a href="mailto:soporte@leinsadvisor.cl" style="color:#1F6BFF;text-decoration:none;font-weight:800;">soporte@leinsadvisor.cl</a>
+                           <td align="right" style="font-size:12px;font-weight:600;color:#64748B;">
+                              Soporte: <a href="mailto:soporte@leinsadvisor.cl" style="color:#1F6BFF;text-decoration:none;font-weight:700;">soporte@leinsadvisor.cl</a>
                            </td>
                         </tr>
                      </table>
                   </td>
                </tr>
+
             </table>
          </td>
       </tr>
