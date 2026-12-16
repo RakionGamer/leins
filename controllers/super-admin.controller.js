@@ -1,9 +1,11 @@
 const boom = require('@hapi/boom');
 const SuperAdminService = require('../services/super-admin.service');
+const MailService = require('../services/mail.service');
 const { logInfo } = require('../utils/logger');
 const asyncHandler = require('../utils/helpers/asyncHandler');
 
 const service = new SuperAdminService();
+const mailService = new MailService();
 
 // controlador para crear un nuevo super admin
 const createSuperAdmin = asyncHandler(async (req, res) => {
@@ -458,6 +460,49 @@ const updateClientUserEntityAccess = asyncHandler(async (req, res) => {
    res.status(200).json(out);
 });
 
+// envia correo de bienvenida al cliente con plantilla jeito
+const sendClientWelcomeEmail = asyncHandler(async (req, res) => {
+   const actorId = req.user?.sub || req.user?.id;
+   const { userId } = req.params;
+   const { temporaryPassword } = req.body || {};
+
+   const client = await service.getClientUserById({ actorId, userId });
+   if (!client?.email) {
+      throw boom.badRequest('El cliente no tiene un email configurado');
+   }
+
+   const fullName = [client.name, client.last_name].filter(Boolean).join(' ').trim();
+   const companies = (client.entities || [])
+      .map((e) => e.name || e.legal_name)
+      .filter(Boolean);
+   const companiesText = companies.length ? companies.join(', ') : 'Portal de Clientes';
+
+   const result = await mailService.sendClientWelcomeEmail({
+      to: client.email,
+      clientName: fullName || client.username,
+      companiesText,
+      username: client.username || client.email,
+      temporaryPassword: temporaryPassword || null,
+   });
+
+   logInfo('CLIENT_WELCOME_EMAIL_SENT', {
+      rid: req.rid,
+      actorId,
+      targetUserId: userId,
+      to: client.email,
+      mocked: Boolean(result?.mocked),
+   });
+
+   res.status(200).json({
+      ok: true,
+      to: client.email,
+      mocked: Boolean(result?.mocked),
+      message: result?.mocked
+         ? 'Correo simulado en logs (SMTP no configurado en este entorno)'
+         : `Correo de bienvenida enviado a ${client.email}`,
+   });
+});
+
 module.exports = {
    createSuperAdmin,
    createClientUser,
@@ -470,6 +515,7 @@ module.exports = {
    updateClientUserPermissions,
    getPermissionsCatalog,
    updateClientUserEntityAccess,
+   sendClientWelcomeEmail,
    getProfile,
    changePassword,
    updateProfile,

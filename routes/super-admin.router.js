@@ -22,7 +22,8 @@ const {
    clientUserParamsSchema,
    updateClientUserSchema,
    updateClientPermissionsSchema,
-   assignClientEntitiesSchema
+   assignClientEntitiesSchema,
+   sendClientWelcomeSchema
 } = require('../schemas/super-admin.schema');
 
 const router = express.Router();
@@ -168,6 +169,14 @@ router.put('/clients/:userId/permissions',
    validatorHandler(clientUserParamsSchema, 'params'),
    validatorHandler(updateClientPermissionsSchema, 'body'),
    superAdminController.updateClientUserPermissions
+);
+
+// envía correo de bienvenida al cliente
+router.post('/clients/:userId/send-welcome',
+   isSuperAdmin,
+   validatorHandler(clientUserParamsSchema, 'params'),
+   validatorHandler(sendClientWelcomeSchema, 'body'),
+   superAdminController.sendClientWelcomeEmail
 );
 
 // cambia el permiso read_only o permisos sobre una entidad puntual (legacy)

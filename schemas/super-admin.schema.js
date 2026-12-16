@@ -160,6 +160,10 @@ const assignClientEntitiesSchema = Joi.object({
    permissions: Joi.object().optional(),
 });
 
+const sendClientWelcomeSchema = Joi.object({
+   temporaryPassword: Joi.string().trim().max(100).allow('', null).optional(),
+});
+
 module.exports = {
    createSuperAdminSchema,
    updateSuperAdminSchema,
@@ -180,4 +184,5 @@ module.exports = {
    updateClientUserSchema,
    updateClientPermissionsSchema,
    assignClientEntitiesSchema,
+   sendClientWelcomeSchema,
 };

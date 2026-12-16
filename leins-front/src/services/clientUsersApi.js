@@ -212,3 +212,23 @@ export async function updateClientUserAccess({ userId, entityId, readOnly, signa
    await ensureOk(res, 'No se pudo actualizar el permiso del cliente');
    return (await parseJsonSafe(res)) || { ok: true };
 }
+
+// Enviar correo de bienvenida al cliente
+export async function sendClientWelcomeEmail({ userId, temporaryPassword = '', signal } = {}) {
+   if (!userId) throw new Error('Falta el ID del cliente');
+
+   const body = {};
+   if (temporaryPassword && String(temporaryPassword).trim()) {
+      body.temporaryPassword = String(temporaryPassword).trim();
+   }
+
+   const res = await fetchWithAuth(`/super-admin/clients/${userId}/send-welcome`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+   });
+
+   await ensureOk(res, 'No se pudo enviar el correo de bienvenida');
+   return (await parseJsonSafe(res)) || { ok: true };
+}

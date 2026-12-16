@@ -7,11 +7,13 @@ import ClientCreateModal from './ClientCreateModal';
 import ClientEditModal from './ClientEditModal';
 import ClientPermissionsModal from './ClientPermissionsModal';
 import ClientEntitiesModal from './ClientEntitiesModal';
+import ClientWelcomeModal from './ClientWelcomeModal';
 import {
    MagnifyingGlassIcon,
    PlusIcon,
    ChevronLeftIcon,
    ChevronRightIcon,
+   EnvelopeIcon,
 } from '@heroicons/react/24/outline';
 import {
    EntidadesIcon,
@@ -43,6 +45,7 @@ export default function ClientsList() {
    const [editClient, setEditClient] = useState(null);
    const [permissionsClient, setPermissionsClient] = useState(null);
    const [entitiesClient, setEntitiesClient] = useState(null);
+   const [welcomeClient, setWelcomeClient] = useState(null);
 
    const totalPages = Math.ceil(total / limit);
 
@@ -200,6 +203,17 @@ export default function ClientsList() {
                                  {/* ACCIONES */}
                                  <td className="py-3.5 px-4 text-right w-52">
                                     <div className="flex items-center justify-end gap-1.5">
+                                       <Tooltip content="Enviar correo de bienvenida">
+                                          <button
+                                             type="button"
+                                             onClick={() => setWelcomeClient(client)}
+                                             className="p-2 rounded-xl text-[#55607A] hover:text-[#1F6BFF] hover:bg-[#EFF3FF] transition cursor-pointer"
+                                             aria-label="Enviar correo de bienvenida"
+                                          >
+                                             <EnvelopeIcon className="w-4 h-4" />
+                                          </button>
+                                       </Tooltip>
+
                                        <Tooltip content="Configurar Permisos Granulares">
                                           <button
                                              type="button"
@@ -307,6 +321,12 @@ export default function ClientsList() {
             onClose={() => setEntitiesClient(null)}
             client={entitiesClient}
             onSuccess={refetch}
+         />
+
+         <ClientWelcomeModal
+            isOpen={Boolean(welcomeClient)}
+            onClose={() => setWelcomeClient(null)}
+            client={welcomeClient}
          />
       </div>
    );
