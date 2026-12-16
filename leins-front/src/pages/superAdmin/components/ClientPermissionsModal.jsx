@@ -69,15 +69,15 @@ export default function ClientPermissionsModal({ isOpen, onClose, client, onSucc
             {/* SUB-HEADER: DATOS CLIENTE Y SELECTOR DE ALCANCE */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 p-4 rounded-2xl bg-[#F8FAFF] border border-[#E2EAFD]">
                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#EFF3FF] text-[#1F6BFF] font-nunito font-bold flex items-center justify-center text-sm shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#1F6BFF] text-white font-nunito font-black flex items-center justify-center text-sm shrink-0 shadow-xs">
                      {client.name?.[0] || client.username?.[0]?.toUpperCase() || 'C'}
                   </div>
                   <div>
-                     <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-[#0A1A3F] font-nunito">
+                     <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-[#0A1A3F] font-nunito">
                            {clientDisplayName}
                         </span>
-                        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EFF3FF] text-[#1F6BFF] font-bold border border-[#DCE5FF]">
+                        <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-0.5 rounded-full bg-[#EEF3FF] text-[#1F6BFF] font-bold">
                            @{client.username}
                         </span>
                      </div>
@@ -86,13 +86,15 @@ export default function ClientPermissionsModal({ isOpen, onClose, client, onSucc
                </div>
 
                {/* SELECTOR DE ALCANCE (GLOBAL VS EMPRESA ESPECÍFICA) */}
-               <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl border border-[#E2EAFD] shadow-xs">
-                  <EntidadesIcon className="w-4 h-4 text-[#1F6BFF] shrink-0" />
-                  <span className="text-xs font-semibold text-[#55607A] hidden sm:inline">Alcance:</span>
+               <div className="flex items-center gap-2 bg-[#EEF3FF] hover:bg-[#E2EAFD] px-3.5 py-2 rounded-full border border-[#DCE6FF] transition-colors">
+                  <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center shrink-0 shadow-2xs">
+                     <EntidadesIcon className="w-3.5 h-3.5 text-[#0A1A3F]" />
+                  </div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#55607A] hidden sm:inline">Alcance:</span>
                   <select
                      value={selectedEntityId || ''}
                      onChange={(e) => setSelectedEntityId(e.target.value ? Number(e.target.value) : null)}
-                     className="text-xs font-semibold px-2 py-1 rounded-lg border-0 bg-transparent text-[#0A1A3F] focus:ring-0 focus:outline-none cursor-pointer"
+                     className="text-xs font-bold px-1 py-0.5 rounded-full border-0 bg-transparent text-[#0A1A3F] focus:ring-0 focus:outline-none cursor-pointer"
                   >
                      <option value="">Permisos Globales (Todas las empresas)</option>
                      {clientEntities.map((ent) => (
@@ -112,19 +114,19 @@ export default function ClientPermissionsModal({ isOpen, onClose, client, onSucc
             />
 
             {/* BOTONES DE ACCIÓN */}
-            <div className="pt-4 border-t border-[#E2EAFD] flex items-center justify-end gap-3">
+            <div className="pt-4 border-t border-[#EFF3FF] flex items-center justify-end gap-3">
                <button
                   type="button"
                   onClick={onClose}
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-full border border-[#E2EAFD] text-[#55607A] hover:text-[#0A1A3F] hover:bg-[#F8FAFF] text-xs font-bold transition cursor-pointer"
+                  className="px-5 py-2 rounded-full border border-[#E2EAFD] bg-white text-[#55607A] hover:text-[#0A1A3F] hover:bg-[#EEF3FF] text-xs font-bold transition cursor-pointer"
                >
                   Cancelar
                </button>
                <SpinnerButton
                   loading={saving}
                   onClick={handleSave}
-                  className="px-6 py-2.5 rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-bold transition shadow-xs cursor-pointer active:scale-95"
+                  className="px-6 py-2 rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-black transition shadow-xs cursor-pointer active:scale-95"
                >
                   Guardar Permisos
                </SpinnerButton>

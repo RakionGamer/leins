@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Modal from '../Modal';
 import {
    listEmissoConnections,
@@ -6,16 +6,24 @@ import {
    createEmissoConnectLink
 } from '../../services/entitiesApi';
 import { toast } from 'components/Toaster';
+import {
+   BuildingLibraryIcon,
+   ArrowPathIcon,
+   ChevronDownIcon,
+   CheckIcon,
+   LinkIcon,
+   SparklesIcon,
+} from '@heroicons/react/24/outline';
 
 const AVAILABLE_BANKS = [
-   { id: 'bch_empresas', name: 'Banco de Chile' },
-   { id: 'santander_empresas', name: 'Banco Santander' },
-   { id: 'bci_pyme', name: 'Banco BCI (Pyme / Empresas)' },
-   { id: 'banco_estado', name: 'BancoEstado' },
-   { id: 'scotiabank_empresas', name: 'Scotiabank' },
-   { id: 'itau_empresas', name: 'Banco Itaú' },
-   { id: 'bice_empresas', name: 'Banco BICE' },
-   { id: 'banco_security', name: 'Banco Security' },
+   { id: 'bch_empresas', name: 'Banco de Chile', short: 'BCH' },
+   { id: 'santander_empresas', name: 'Banco Santander', short: 'SAN' },
+   { id: 'bci_pyme', name: 'Banco BCI (Pyme / Empresas)', short: 'BCI' },
+   { id: 'banco_estado', name: 'BancoEstado', short: 'BES' },
+   { id: 'scotiabank_empresas', name: 'Scotiabank', short: 'SCO' },
+   { id: 'itau_empresas', name: 'Banco Itaú', short: 'ITA' },
+   { id: 'bice_empresas', name: 'Banco BICE', short: 'BIC' },
+   { id: 'banco_security', name: 'Banco Security', short: 'SEC' },
 ];
 
 export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccountsLinked }) {
@@ -25,8 +33,11 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
    const [connections, setConnections] = useState([]);
    const [selectedSystem, setSelectedSystem] = useState('bch_empresas');
    const [scopeNotice, setScopeNotice] = useState(false);
-
    const [entityRut, setEntityRut] = useState('');
+
+   // Dropdown custom animado para seleccionar banco
+   const [bankDropdownOpen, setBankDropdownOpen] = useState(false);
+   const bankDropdownRef = useRef(null);
 
    const bankConnections = (connections || []).filter((c) => {
       const sys = String(c.system || '').toLowerCase().trim();
@@ -55,8 +66,28 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
    useEffect(() => {
       if (isOpen) {
          fetchConnections();
+      } else {
+         setBankDropdownOpen(false);
       }
    }, [isOpen, entityId]);
+
+   useEffect(() => {
+      if (!bankDropdownOpen) return undefined;
+      const handleOutside = (e) => {
+         if (bankDropdownRef.current && !bankDropdownRef.current.contains(e.target)) {
+            setBankDropdownOpen(false);
+         }
+      };
+      const handleEsc = (e) => {
+         if (e.key === 'Escape') setBankDropdownOpen(false);
+      };
+      document.addEventListener('mousedown', handleOutside);
+      window.addEventListener('keydown', handleEsc);
+      return () => {
+         document.removeEventListener('mousedown', handleOutside);
+         window.removeEventListener('keydown', handleEsc);
+      };
+   }, [bankDropdownOpen]);
 
    const handleLink = async (conn) => {
       if (!entityId) return;
@@ -110,91 +141,100 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
       }
    };
 
+   const selectedBank = AVAILABLE_BANKS.find((b) => b.id === selectedSystem) || AVAILABLE_BANKS[0];
+
    return (
       <Modal isOpen={isOpen} onClose={onClose} title="Vincular Banco con Emisso Connect" maxWidth="max-w-2xl">
-         <div className="space-y-6">
+         <div className="space-y-5 text-[#0A1A3F] font-sans">
             {/* Header explicativo */}
-            <div className="p-3 bg-primary/5 rounded-xl border border-primary/20 text-xs text-text-soft">
-               <p className="font-medium text-heading mb-1">
-                  Integración bancaria automatizada
-               </p>
-               <p>
-                  Conecta tus cuentas bancarias para sincronizar saldos y movimientos automáticamente cada 4 horas
-                  sin necesidad de descargar ni subir archivos Excel manualmente.
-               </p>
+            <div className="p-4 rounded-2xl bg-[#EEF3FF]/70 border border-[#DCE6FF] flex items-start gap-3">
+               <div className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 shadow-2xs text-[#1F6BFF]">
+                  <SparklesIcon className="w-5 h-5" />
+               </div>
+               <div className="text-xs text-[#55607A] leading-relaxed">
+                  <p className="font-bold text-[#0A1A3F] font-nunito mb-0.5">
+                     Integración bancaria automatizada
+                  </p>
+                  <p>
+                     Conecta tus cuentas bancarias para sincronizar saldos y movimientos automáticamente cada 4 horas
+                     sin necesidad de descargar ni subir archivos Excel manualmente.
+                  </p>
+               </div>
             </div>
 
             {/* Lista de conexiones detectadas */}
-            <div>
-               <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-sm font-semibold text-heading flex items-center gap-2">
-                     <span>Conexiones detectadas en Emisso</span>
+            <div className="space-y-3">
+               <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
+                     <h4 className="text-xs font-bold uppercase tracking-wider text-[#55607A]">
+                        Conexiones detectadas en Emisso
+                     </h4>
                      {entityRut && (
-                        <span className="text-[11px] font-normal text-text-soft bg-surface-2 px-2 py-0.5 rounded-md border border-border-subtle">
+                        <span className="text-[11px] font-mono font-bold text-[#0A1A3F] bg-[#EEF3FF] px-2.5 py-0.5 rounded-full">
                            RUT: {entityRut}
                         </span>
                      )}
-                  </h4>
+                  </div>
                   <button
                      type="button"
                      onClick={fetchConnections}
                      disabled={loading}
-                     className="text-xs text-primary hover:underline font-medium"
+                     className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-xs font-bold text-[#1F6BFF] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                     {loading ? 'Consultando...' : 'Actualizar lista'}
+                     <ArrowPathIcon className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                     <span>{loading ? 'Consultando...' : 'Actualizar lista'}</span>
                   </button>
                </div>
 
                {loading ? (
-                  <div className="py-8 text-center text-xs text-text-soft">
-                     <span className="loading loading-spinner loading-md text-primary mr-2" />
-                     Consultando conexiones seguras en Emisso...
+                  <div className="py-8 text-center text-xs font-semibold text-[#1F6BFF] flex items-center justify-center gap-2">
+                     <ArrowPathIcon className="w-4 h-4 animate-spin" />
+                     <span>Consultando conexiones seguras en Emisso...</span>
                   </div>
                ) : bankConnections.length === 0 ? (
-                  <div className="p-4 bg-surface-1 rounded-xl border border-border-subtle text-center text-xs text-text-soft">
-                     No se detectaron conexiones bancarias activas asociadas a este RUT en Emisso.
-                     Puedes conectar un banco a continuación.
+                  <div className="p-5 bg-[#F8FAFF] rounded-2xl border border-[#E2EAFD] text-center text-xs text-[#55607A] space-y-1">
+                     <p className="font-bold text-[#0A1A3F]">No se detectaron conexiones bancarias activas asociadas a este RUT.</p>
+                     <p>Puedes conectar un banco a continuación.</p>
                   </div>
                ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                      {bankConnections.map((conn) => {
                         const isCurrentLinking = linkingId === conn.id;
+                        const s = String(conn.status || '').toLowerCase().trim();
+                        const isActive = ['activo', 'activa', 'active', 'ok', 'connected'].includes(s);
+
                         return (
                            <div
                               key={conn.id}
-                              className="p-3.5 bg-surface-1 rounded-xl border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/40 transition-colors"
+                              className="p-4 bg-white rounded-2xl border border-[#E2EAFD] flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-[#1F6BFF]/40 hover:bg-[#F8FAFF] transition-all"
                            >
-                              <div className="min-w-0">
+                              <div className="min-w-0 space-y-1.5">
                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="font-semibold text-sm text-heading">{conn.name}</span>
-                                    {(() => {
-                                       const s = String(conn.status || '').toLowerCase().trim();
-                                       const isActive = ['activo', 'activa', 'active', 'ok', 'connected'].includes(s);
-                                       return isActive ? (
-                                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 ring-1 ring-emerald-500/20">
-                                             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                             Activa
-                                          </span>
-                                       ) : (
-                                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-2 text-text-soft ring-1 ring-border-subtle">
-                                             <span className="h-1.5 w-1.5 rounded-full bg-gray-400" />
-                                             {conn.status || 'Inactiva'}
-                                          </span>
-                                       );
-                                    })()}
+                                    <span className="font-bold text-sm font-nunito text-[#0A1A3F]">{conn.name}</span>
+                                    {isActive ? (
+                                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">
+                                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                          Activa
+                                       </span>
+                                    ) : (
+                                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF3FF] text-[#55607A]">
+                                          <span className="h-1.5 w-1.5 rounded-full bg-[#8E9BB5]" />
+                                          {conn.status || 'Inactiva'}
+                                       </span>
+                                    )}
                                     {conn.isLinked ? (
-                                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-600 ring-1 ring-sky-500/20">
-                                          <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF3FF] text-[#1F6BFF]">
+                                          <span className="h-1.5 w-1.5 rounded-full bg-[#1F6BFF]" />
                                           Vinculada
                                        </span>
                                     ) : (
-                                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-2 text-text-soft ring-1 ring-border-subtle">
+                                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F5F8FE] text-[#55607A] border border-[#E2EAFD]">
                                           No vinculada
                                        </span>
                                     )}
                                  </div>
-                                 <div className="text-[11px] text-text-soft mt-1 flex flex-wrap gap-x-3">
-                                    <span>ID: <code className="bg-surface-2 px-1 py-0.5 rounded text-[10px]">{conn.id}</code></span>
+                                 <div className="text-[11px] text-[#55607A] flex flex-wrap gap-x-3 gap-y-1 font-mono">
+                                    <span>ID: <code className="bg-[#EEF3FF] text-[#0A1A3F] px-1.5 py-0.5 rounded text-[10px] font-bold">{conn.id}</code></span>
                                     <span>Cadencia: {conn.cadence || '4h'}</span>
                                     {conn.lastVerified && (
                                        <span>Verificada: {new Date(conn.lastVerified).toLocaleDateString()}</span>
@@ -207,10 +247,14 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
                                     type="button"
                                     onClick={() => handleLink(conn)}
                                     disabled={isCurrentLinking || loading}
-                                    className="btn btn-sm btn-primary gap-1"
+                                    className="px-4 py-2 rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-bold shadow-xs transition disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
                                  >
-                                    {isCurrentLinking && <span className="loading loading-spinner loading-xs" />}
-                                    {conn.isLinked ? 'Re-vincular cuentas' : 'Vincular cuentas'}
+                                    {isCurrentLinking ? (
+                                       <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
+                                    ) : (
+                                       <LinkIcon className="w-3.5 h-3.5" />
+                                    )}
+                                    <span>{conn.isLinked ? 'Re-vincular cuentas' : 'Vincular cuentas'}</span>
                                  </button>
                               </div>
                            </div>
@@ -222,52 +266,124 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
 
             {/* Aviso si la API key carece del scope de enlace */}
             {scopeNotice && (
-               <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-xs text-amber-700 dark:text-amber-300">
-                  <p className="font-semibold mb-1">Permiso adicional requerido para enlaces directos</p>
+               <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 space-y-1">
+                  <p className="font-bold">Permiso adicional requerido para enlaces directos</p>
                   <p>
-                     Tu API Key actual no tiene el permiso <code className="font-mono bg-amber-500/20 px-1 rounded">conexiones.enlace.crear</code>.
+                     Tu API Key actual no tiene el permiso <code className="font-mono bg-amber-100 px-1.5 py-0.5 rounded">conexiones.enlace.crear</code>.
                      Para crear una conexión nueva, ingrésala directamente en tu panel de Emisso (
                      <a href="https://connect.emisso.ai" target="_blank" rel="noopener noreferrer" className="underline font-bold">
                         connect.emisso.ai
                      </a>
-                     ). Una vez conectada, pulsa <strong>"Actualizar lista"</strong> arriba y podrás vincularla de inmediato con un solo clic.
+                     ). Una vez conectada, pulsa <strong>&quot;Actualizar lista&quot;</strong> arriba y podrás vincularla de inmediato.
                   </p>
                </div>
             )}
 
-            {/* Conectar nuevo banco */}
-            <div className="pt-3 border-t border-border-subtle">
-               <h4 className="text-sm font-semibold text-heading mb-2">
+            {/* Conectar nuevo banco (Dropdown custom animado estilo Leins) */}
+            <div className="pt-4 border-t border-[#EFF3FF] space-y-2.5">
+               <h4 className="text-xs font-bold uppercase tracking-wider text-[#55607A]">
                   ¿Deseas conectar un nuevo banco?
                </h4>
-               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <select
-                     value={selectedSystem}
-                     onChange={(e) => setSelectedSystem(e.target.value)}
-                     className="select select-bordered select-sm flex-1 bg-surface-1"
-                  >
-                     {AVAILABLE_BANKS.map((b) => (
-                        <option key={b.id} value={b.id}>
-                           {b.name}
-                        </option>
-                     ))}
-                  </select>
+               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <div ref={bankDropdownRef} className="relative flex-1">
+                     <button
+                        type="button"
+                        onClick={() => setBankDropdownOpen((v) => !v)}
+                        aria-haspopup="listbox"
+                        aria-expanded={bankDropdownOpen}
+                        className={`w-full h-10 flex items-center justify-between gap-2.5 rounded-full pl-2 pr-4 transition-all duration-200 cursor-pointer border ${
+                           bankDropdownOpen
+                              ? 'bg-white border-[#1F6BFF] ring-2 ring-[#1F6BFF]/15'
+                              : 'bg-[#F5F8FE] hover:bg-[#EEF3FF] border-[#DCE6FF]'
+                        }`}
+                     >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                           <div className="w-7 h-7 rounded-full bg-white border border-[#E2EAFD] flex items-center justify-center shrink-0">
+                              <BuildingLibraryIcon className="w-3.5 h-3.5 text-[#1F6BFF]" />
+                           </div>
+                           <span className="text-xs font-bold text-[#0A1A3F] font-nunito truncate">
+                              {selectedBank.name}
+                           </span>
+                        </div>
+                        <ChevronDownIcon
+                           className={`w-4 h-4 text-[#55607A] shrink-0 transition-transform duration-200 ${
+                              bankDropdownOpen ? 'rotate-180 text-[#1F6BFF]' : ''
+                           }`}
+                        />
+                     </button>
+
+                     {/* Menú desplegable animado hacia arriba */}
+                     <div
+                        role="listbox"
+                        aria-label="Bancos disponibles"
+                        className={`absolute left-0 bottom-full mb-2 w-full rounded-2xl bg-white border border-[#E2EAFD] shadow-xl z-50 overflow-hidden transition-all duration-200 ease-out origin-bottom ${
+                           bankDropdownOpen
+                              ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+                              : 'opacity-0 scale-95 translate-y-2 pointer-events-none'
+                        }`}
+                     >
+                        <div className="max-h-56 overflow-y-auto p-1.5 space-y-0.5 light-scrollbar">
+                           {AVAILABLE_BANKS.map((bank) => {
+                              const isSelected = bank.id === selectedSystem;
+                              return (
+                                 <button
+                                    key={bank.id}
+                                    type="button"
+                                    role="option"
+                                    aria-selected={isSelected}
+                                    onClick={() => {
+                                       setSelectedSystem(bank.id);
+                                       setBankDropdownOpen(false);
+                                    }}
+                                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                       isSelected
+                                          ? 'bg-[#EEF3FF] text-[#0A1A3F]'
+                                          : 'hover:bg-[#F5F8FE] text-[#0A1A3F]'
+                                    }`}
+                                 >
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                       <span
+                                          className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-black font-nunito shrink-0 ${
+                                             isSelected
+                                                ? 'bg-[#1F6BFF] text-white'
+                                                : 'bg-[#EEF3FF] text-[#1F6BFF]'
+                                          }`}
+                                       >
+                                          {bank.short}
+                                       </span>
+                                       <span className="text-xs font-bold truncate font-nunito">{bank.name}</span>
+                                    </div>
+                                    {isSelected && (
+                                       <span className="w-5 h-5 rounded-full bg-[#1F6BFF]/15 text-[#1F6BFF] flex items-center justify-center shrink-0">
+                                          <CheckIcon className="w-3.5 h-3.5 stroke-[2.5]" />
+                                       </span>
+                                    )}
+                                 </button>
+                              );
+                           })}
+                        </div>
+                     </div>
+                  </div>
 
                   <button
                      type="button"
                      onClick={handleCreateNewConnection}
                      disabled={creatingLink || loading}
-                     className="btn btn-sm btn-outline gap-1.5"
+                     className="h-10 px-5 rounded-full bg-[#0A1A3F] hover:bg-[#13285C] text-white text-xs font-bold shadow-xs transition disabled:opacity-50 inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
-                     {creatingLink && <span className="loading loading-spinner loading-xs" />}
-                     Conectar con Banco
+                     {creatingLink && <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />}
+                     <span>Conectar con Banco</span>
                   </button>
                </div>
             </div>
 
             {/* Footer */}
-            <div className="flex justify-end gap-2 pt-2 border-t border-border-subtle">
-               <button type="button" onClick={onClose} className="btn btn-sm btn-ghost">
+            <div className="flex justify-end pt-3 border-t border-[#EFF3FF]">
+               <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-5 py-2 rounded-full text-xs font-bold text-[#55607A] hover:text-[#0A1A3F] hover:bg-[#EEF3FF] border border-[#E2EAFD] bg-white transition cursor-pointer"
+               >
                   Cerrar
                </button>
             </div>

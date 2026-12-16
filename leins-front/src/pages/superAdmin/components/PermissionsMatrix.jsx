@@ -162,9 +162,9 @@ export default function PermissionsMatrix({ permissions, onChange, disabled = fa
                   </div>
                </div>
 
-               {/* Plantillas de acceso (Segmented Pills) */}
-               <div className="flex flex-wrap items-center gap-1.5 bg-[#F1F5FD] p-1 rounded-xl border border-[#E2EAFD]">
-                  <span className="text-[11px] font-semibold text-[#55607A] px-2 flex items-center gap-1">
+               {/* Plantillas de acceso (Segmented Pills estilo Ventas) */}
+               <div className="flex flex-wrap items-center gap-1 bg-[#EEF3FF] p-1 rounded-full">
+                  <span className="text-[11px] font-bold text-[#55607A] px-2.5 flex items-center gap-1">
                      <SparklesIcon className="w-3.5 h-3.5 text-[#1F6BFF]" />
                      <span className="hidden sm:inline">Perfil:</span>
                   </span>
@@ -177,10 +177,10 @@ export default function PermissionsMatrix({ permissions, onChange, disabled = fa
                            disabled={disabled}
                            onClick={() => handleApplyPreset(preset.key)}
                            title={preset.desc}
-                           className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer disabled:opacity-50 ${
+                           className={`px-3.5 py-1 text-xs font-bold rounded-full transition-all cursor-pointer disabled:opacity-50 ${
                               isActive
-                                 ? 'bg-white text-[#1F6BFF] shadow-xs ring-1 ring-[#1F6BFF]/20'
-                                 : 'text-[#55607A] hover:text-[#0A1A3F] hover:bg-white/60'
+                                 ? 'bg-white text-[#0A1A3F] shadow-xs'
+                                 : 'text-[#55607A] hover:text-[#0A1A3F]'
                            }`}
                         >
                            {preset.label}
@@ -191,21 +191,21 @@ export default function PermissionsMatrix({ permissions, onChange, disabled = fa
             </div>
 
             {/* Buscador + Filtro rápido */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-[#E2EAFD]/70">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-3 border-t border-[#EFF3FF]">
                <div className="relative flex-1">
-                  <MagnifyingGlassIcon className="w-4 h-4 text-[#55607A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <MagnifyingGlassIcon className="w-4 h-4 text-[#8D97AE] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                      type="text"
                      value={search}
                      onChange={(e) => setSearch(e.target.value)}
                      placeholder="Filtrar por módulo o permiso (ej. desconciliar, SII, contabilidad)..."
-                     className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-[#E2EAFD] bg-white text-[#0A1A3F] placeholder-[#8A94A6] focus:outline-none focus:border-[#1F6BFF] focus:ring-2 focus:ring-[#1F6BFF]/10 transition"
+                     className="w-full h-10 pl-10 pr-9 text-xs rounded-full border border-[#DCE6FF] bg-[#F5F8FE] text-[#0A1A3F] placeholder-[#8D97AE] focus:outline-none focus:border-[#1F6BFF] focus:bg-white transition"
                   />
                   {search && (
                      <button
                         type="button"
                         onClick={() => setSearch('')}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A94A6] hover:text-[#0A1A3F] cursor-pointer"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8D97AE] hover:text-[#0A1A3F] cursor-pointer"
                         aria-label="Limpiar búsqueda"
                      >
                         <XMarkIcon className="w-3.5 h-3.5" />
@@ -216,18 +216,14 @@ export default function PermissionsMatrix({ permissions, onChange, disabled = fa
                <button
                   type="button"
                   onClick={() => setOnlyActive((v) => !v)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 ${
+                  className={`px-4 h-10 rounded-full text-xs font-bold transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5 shadow-xs ${
                      onlyActive
-                        ? 'bg-[#EFF3FF] border-[#1F6BFF]/30 text-[#1F6BFF]'
-                        : 'bg-white border-[#E2EAFD] text-[#55607A] hover:text-[#0A1A3F] hover:bg-[#F8FAFF]'
+                        ? 'bg-[#EEF3FF] text-[#1F6BFF] border border-[#1F6BFF]/30'
+                        : 'bg-[#0A1A3F] text-white hover:bg-[#13285C]'
                   }`}
                >
-                  <span
-                     className={`w-1.5 h-1.5 rounded-full ${
-                        onlyActive ? 'bg-[#1F6BFF]' : 'bg-[#CBD5E1]'
-                     }`}
-                  />
-                  Solo activos
+                  <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                  <span>Solo activos</span>
                </button>
             </div>
          </div>
@@ -298,10 +294,10 @@ export default function PermissionsMatrix({ permissions, onChange, disabled = fa
                               type="button"
                               disabled={disabled}
                               onClick={() => handleToggleModuleAll(modKey, !allActive)}
-                              className={`text-[11px] font-bold px-2.5 py-1 rounded-lg transition cursor-pointer shrink-0 disabled:opacity-50 ${
+                              className={`text-[11px] font-bold px-3 py-1 rounded-full transition cursor-pointer shrink-0 disabled:opacity-50 ${
                                  allActive
-                                    ? 'text-[#E5484D] hover:bg-rose-50'
-                                    : 'text-[#1F6BFF] hover:bg-[#EFF3FF]'
+                                    ? 'bg-rose-50 text-[#E5484D] hover:bg-rose-100'
+                                    : 'bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE5FF]'
                               }`}
                            >
                               {allActive ? 'Quitar todo' : 'Activar todo'}
