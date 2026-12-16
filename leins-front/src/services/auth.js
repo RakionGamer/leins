@@ -54,6 +54,15 @@ export async function loginUser({ username, password }) {
       };
    }
 
+   // CASO CLAVE TEMPORAL: Cliente debe cambiar contraseña antes de ingresar
+   if (data?.requiresPasswordChange) {
+      return {
+         requiresPasswordChange: true,
+         changePasswordToken: data.changePasswordToken,
+         user: data.user,
+      };
+   }
+
    // CASO NORMAL: Validamos token
    if (!data?.accessToken) {
       throw new Error('La respuesta del login no contiene accessToken');
@@ -75,8 +84,34 @@ export async function loginClient({ username, password }) {
 
    const data = payload?.data ?? payload;
 
+   if (data?.requiresPasswordChange) {
+      return {
+         requiresPasswordChange: true,
+         changePasswordToken: data.changePasswordToken,
+         user: data.user,
+      };
+   }
+
    if (!data?.accessToken) {
       throw new Error('La respuesta del login no contiene accessToken');
+   }
+
+   return {
+      accessToken: data.accessToken,
+      refreshToken: data.refreshToken,
+      user: data.user,
+   };
+}
+
+export async function completeClientFirstLogin({ changePasswordToken, newPassword }) {
+   const payload = await apiFetch('/auth/client/complete-first-login', {
+      method: 'POST',
+      body: JSON.stringify({ changePasswordToken, newPassword }),
+   });
+
+   const data = payload?.data ?? payload;
+   if (!data?.accessToken) {
+      throw new Error('No se recibió el token de sesión');
    }
 
    return {

@@ -476,13 +476,12 @@ const sendClientWelcomeEmail = asyncHandler(async (req, res) => {
    const cleanInputPass = temporaryPassword && String(temporaryPassword).trim();
    const finalPassword = cleanInputPass || `Jeito${Math.floor(1000 + Math.random() * 9000)}!`;
 
-   if (!cleanInputPass) {
-      await service.updateClientUser({
-         actorId,
-         userId,
-         password: finalPassword,
-      });
-   }
+   await service.updateClientUser({
+      actorId,
+      userId,
+      ...(cleanInputPass ? {} : { password: finalPassword }),
+      mustChangePassword: true,
+   });
 
    const fullName = [client.name, client.last_name].filter(Boolean).join(' ').trim();
    const companies = (client.entities || [])

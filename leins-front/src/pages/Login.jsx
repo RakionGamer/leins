@@ -12,10 +12,16 @@ export default function Login() {
     formError,
     twoFactorCode,
     setTwoFactorCode,
+    passwordChangeUser,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
     register,
     errors,
     submitLogin,
     submit2FA,
+    submitNewPassword,
     resetToStep1,
   } = useLoginForm();
 
@@ -505,7 +511,7 @@ export default function Login() {
 
             </>
 
-          ) : (
+          ) : step === 2 ? (
 
             /* =========================================
                PASO 2: VERIFICACIÓN 2FA
@@ -650,6 +656,83 @@ export default function Login() {
 
               </form>
 
+            </div>
+
+          ) : (
+
+            /* =========================================
+               PASO 3: CAMBIO DE CLAVE TEMPORAL (CLIENTES)
+            ========================================= */
+
+            <div className="animate-fade-in">
+              <div className="mb-7">
+                <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EEF3FF] text-[#1F6BFF] mb-3">
+                  Primer ingreso
+                </span>
+                <h2 className="font-nunito font-black text-2xl text-[#0A1A3F] dark:text-[#0A1A3F]">
+                  Crea tu nueva contraseña
+                </h2>
+                <p className="text-xs sm:text-[13px] text-[#55607A] dark:text-[#55607A] mt-2">
+                  Hola <strong className="text-[#0A1A3F]">{passwordChangeUser?.name || passwordChangeUser?.username}</strong>, ingresaste con una clave temporal. Define tu contraseña personal para continuar.
+                </p>
+              </div>
+
+              {formError && (
+                <div
+                  role="alert"
+                  className="mb-5 p-3 rounded-xl bg-[#FDF0F0] border border-[#E5484D]/30 text-[#E5484D] text-xs font-semibold"
+                >
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={submitNewPassword} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-[#0A1A3F] mb-1.5">
+                    Nueva contraseña
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    placeholder="Mínimo 6 caracteres"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className={`${inputClass(false)} pl-4`}
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-[#0A1A3F] mb-1.5">
+                    Confirmar contraseña
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    placeholder="Repite tu nueva contraseña"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className={`${inputClass(false)} pl-4`}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-11 sm:h-12 rounded-xl bg-[#1F6BFF] hover:bg-[#1657D7] disabled:opacity-60 text-white font-nunito font-bold text-sm transition-colors cursor-pointer"
+                >
+                  {loading ? 'Guardando...' : 'Guardar e ingresar'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={resetToStep1}
+                  className="w-full text-xs font-semibold text-[#55607A] hover:text-[#0A1A3F] mt-2 py-2 transition-colors cursor-pointer"
+                >
+                  ← Volver al inicio de sesión
+                </button>
+              </form>
             </div>
 
           )}

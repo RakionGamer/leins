@@ -3,7 +3,7 @@ const rateLimit = require('express-rate-limit');
 
 const { jwtValidate } = require('../middlewares/auth.handler');
 const validatorHandler = require('../middlewares/validator.handler');
-const { loginSchema, recoverySchema, resetPasswordSchema } = require('../schemas/auth.schema');
+const { loginSchema, recoverySchema, resetPasswordSchema, completeFirstLoginSchema } = require('../schemas/auth.schema');
 
 // importamos el nuevo controlador
 const authController = require('../controllers/auth.controller');
@@ -53,6 +53,12 @@ router.post('/client/login',
    loginLimiter,
    validatorHandler(loginSchema, 'body'),
    authController.clientLogin
+);
+
+router.post('/client/complete-first-login',
+   loginLimiter,
+   validatorHandler(completeFirstLoginSchema, 'body'),
+   authController.completeClientFirstLogin
 );
 
 router.post('/refresh',

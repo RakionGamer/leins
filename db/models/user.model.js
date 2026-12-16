@@ -9,6 +9,7 @@ const UserSchema = {
   last_name: { allowNull: true, type: DataTypes.STRING(255) },
   permissions: { allowNull: true, type: DataTypes.JSON },
   password_hash: { allowNull: false, type: DataTypes.STRING(255) },
+  must_change_password: { allowNull: false, type: DataTypes.BOOLEAN, defaultValue: false },
   state_id: { allowNull: false, type: DataTypes.INTEGER },
   createdAt: { allowNull: false, type: DataTypes.DATE, field: 'created_at', defaultValue: Sequelize.NOW },
   updatedAt: { allowNull: true, type: DataTypes.DATE, field: 'updated_at' },

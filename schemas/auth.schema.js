@@ -27,4 +27,9 @@ const resetPasswordSchema = Joi.object({
    newPassword: Joi.string().min(6).required()
 });
 
-module.exports = { loginSchema, recoverySchema, resetPasswordSchema };
+const completeFirstLoginSchema = Joi.object({
+   changePasswordToken: Joi.string().required(),
+   newPassword: Joi.string().min(6).max(128).required(),
+});
+
+module.exports = { loginSchema, recoverySchema, resetPasswordSchema, completeFirstLoginSchema };

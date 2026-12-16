@@ -3,7 +3,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { Op } = require('sequelize');
-const { models } = require('./../libs/sequelize');
+const { models, sequelize } = require('./../libs/sequelize');
+const { ensureMustChangePasswordColumn } = require('../utils/helpers/ensureMustChangePasswordColumn');
 const { config } = require('./../config/config');
 const { formatToSantiago } = require('./../utils/helpers/dateHelper');
 const { logInfo, logError } = require('../utils/logger');
@@ -347,6 +348,7 @@ class AuthService {
 
    // login de un usuario cliente (tabla `users`, sin 2fa por ahora)
    async loginClient(username, password, meta = {}) {
+      await ensureMustChangePasswordColumn(sequelize);
       try {
          const cleanIdentifier = String(username || '').trim();
          const user = await models.User.findOne({
@@ -374,6 +376,25 @@ class AuthService {
             throw boom.unauthorized('Tu cuenta está suspendida o inactiva. Contacta al administrador.');
          }
 
+         if (user.must_change_password) {
+            const changePasswordToken = jwt.sign(
+               { sub: user.id, role: 'user', purpose: 'force_password_change' },
+               config.jwtAccessSecret,
+               { expiresIn: '15m' }
+            );
+            return {
+               requiresPasswordChange: true,
+               changePasswordToken,
+               user: {
+                  id: user.id,
+                  username: user.username,
+                  email: user.email,
+                  name: user.name,
+                  last_name: user.last_name,
+               },
+            };
+         }
+
          const accessToken = this.generateClientAccessToken(user);
          const { tokenPlain: refreshToken, tokenRecord } = await this.generateAndStoreClientRefreshToken(user.id, meta);
 
@@ -392,14 +413,59 @@ class AuthService {
             refreshTokenId: tokenRecord.id
          };
       } catch (err) {
-         logError('AUTH_CLIENT_LOGIN_ERR', {
-            rid: meta.rid || '-',
-            code: err?.data?.code || 'UNKNOWN',
-            ip: meta.ip || '-',
-            ua: meta.userAgent || '-'
-         });
          throw err;
       }
+   }
+
+   async completeClientFirstLogin(changePasswordToken, newPassword, meta = {}) {
+      await ensureMustChangePasswordColumn(sequelize);
+
+      let decoded;
+      try {
+         decoded = jwt.verify(changePasswordToken, config.jwtAccessSecret);
+      } catch {
+         throw boom.unauthorized('El enlace temporal expiró. Inicia sesión nuevamente con tu clave temporal.');
+      }
+
+      if (decoded?.purpose !== 'force_password_change' || decoded?.role !== 'user' || !decoded?.sub) {
+         throw boom.unauthorized('Token inválido para cambio de contraseña');
+      }
+
+      const cleanPass = String(newPassword || '').trim();
+      if (cleanPass.length < 6) {
+         throw boom.badRequest('La nueva contraseña debe tener al menos 6 caracteres');
+      }
+
+      const user = await models.User.findByPk(decoded.sub);
+      if (!user) throw boom.notFound('Usuario no encontrado');
+      if (user.state_id !== 1) {
+         throw boom.unauthorized('Tu cuenta está suspendida o inactiva. Contacta al administrador.');
+      }
+
+      const sameAsTemp = await bcrypt.compare(cleanPass, user.password_hash);
+      if (sameAsTemp) {
+         throw boom.badRequest('La nueva contraseña debe ser diferente a la clave temporal');
+      }
+
+      const password_hash = await bcrypt.hash(cleanPass, 10);
+      await user.update({ password_hash, must_change_password: false });
+
+      const accessToken = this.generateClientAccessToken(user);
+      const { tokenPlain: refreshToken, tokenRecord } = await this.generateAndStoreClientRefreshToken(user.id, meta);
+      await this.pruneActiveClientSessions(user.id, [tokenRecord.id]);
+
+      return {
+         accessToken,
+         refreshToken,
+         user: {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            name: user.name,
+            last_name: user.last_name,
+         },
+         refreshTokenId: tokenRecord.id,
+      };
    }
 
    async refreshClient(userId, refreshTokenPlain, meta = {}) {

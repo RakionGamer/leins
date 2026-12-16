@@ -11,7 +11,7 @@ import {
    setAuthRole,
    getAuthRole,
 } from '../utils/auth';
-import { loginUser, loginClient, refreshTokens } from '../services/auth';
+import { loginUser, loginClient, completeClientFirstLogin, refreshTokens } from '../services/auth';
 import { getProfile, updateUserTheme } from '../services/userApi';
 
 const AuthContext = createContext(undefined);
@@ -100,6 +100,11 @@ export function AuthProvider({ children }) {
          };
       }
 
+      // CASO 1B: Cliente con clave temporal debe definir su nueva contraseña
+      if (data.requiresPasswordChange) {
+         return data;
+      }
+
       // CASO 2: Login directo (viene accessToken y data.data)
       // Ajusta esto según cómo venga tu JSON. En el backend pusimos: res.json({ data: { accessToken... } })
       // Ojo: Si tu backend devuelve { message: '...', data: { accessToken... } }
@@ -121,7 +126,27 @@ export function AuthProvider({ children }) {
 
    // login para cuentas cliente (autogestion por entidad)
    const loginAsClient = async (credentials) => {
-      const { accessToken, refreshToken, user: u } = await loginClient(credentials);
+      const res = await loginClient(credentials);
+
+      if (res?.requiresPasswordChange) {
+         return res;
+      }
+
+      const { accessToken, refreshToken, user: u } = res;
+      saveTokens({ accessToken, refreshToken });
+      setUser(u);
+      setStoredUser(u);
+      setRole('user');
+      setAuthRole('user');
+
+      return { success: true };
+   };
+
+   const completeClientPasswordChange = async ({ changePasswordToken, newPassword }) => {
+      const { accessToken, refreshToken, user: u } = await completeClientFirstLogin({
+         changePasswordToken,
+         newPassword,
+      });
 
       saveTokens({ accessToken, refreshToken });
       setUser(u);
@@ -151,7 +176,7 @@ export function AuthProvider({ children }) {
    };
 
    return (
-      <AuthContext.Provider value={{ user, setUser, login, loginAsClient, logout, updateTheme, loading, doRefresh, role, isClient: role === 'user' }}>
+      <AuthContext.Provider value={{ user, setUser, login, loginAsClient, completeClientPasswordChange, logout, updateTheme, loading, doRefresh, role, isClient: role === 'user' }}>
          {children}
       </AuthContext.Provider>
    );

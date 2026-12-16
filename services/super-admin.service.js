@@ -3,6 +3,7 @@ const boom = require('@hapi/boom');
 const bcrypt = require('bcryptjs');
 const { Op } = require('sequelize')
 const { models, sequelize } = require('./../libs/sequelize');
+const { ensureMustChangePasswordColumn } = require('../utils/helpers/ensureMustChangePasswordColumn');
 
 class SuperAdminService {
    constructor() { }
@@ -491,6 +492,7 @@ class SuperAdminService {
    }
 
    async getClientUserById({ actorId, userId } = {}) {
+      await ensureMustChangePasswordColumn(sequelize);
       const parsedUserId = Number(userId);
       if (!Number.isInteger(parsedUserId) || parsedUserId <= 0) {
          throw boom.badRequest('userId inválido');
@@ -516,6 +518,7 @@ class SuperAdminService {
       username,
       email,
       password,
+      mustChangePassword,
       name = null,
       lastName = null,
       last_name = null,
@@ -562,6 +565,7 @@ class SuperAdminService {
             username: String(username).trim(),
             email: String(email).trim().toLowerCase(),
             password_hash,
+            must_change_password: true,
             name: name || null,
             last_name: lastName || last_name || null,
             state_id: 1,
@@ -604,6 +608,7 @@ class SuperAdminService {
       lastName,
       last_name,
       password,
+      mustChangePassword,
       permissions,
       entityIds,
       stateId,
@@ -654,6 +659,10 @@ class SuperAdminService {
 
          if (permissions !== undefined && permissions !== null && typeof permissions === 'object') {
             changes.permissions = sanitizePermissions(permissions);
+         }
+
+         if (mustChangePassword !== undefined) {
+            changes.must_change_password = Boolean(mustChangePassword);
          }
 
          if (Object.keys(changes).length) {
@@ -826,6 +835,7 @@ class SuperAdminService {
          username,
          email,
          password,
+      mustChangePassword,
          state_id,
          name,
          last_name,

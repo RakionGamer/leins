@@ -42,6 +42,19 @@ const login = asyncHandler(async (req, res) => {
       });
    }
 
+   // caso 1b: cliente con clave temporal debe cambiarla antes de ingresar
+   if (result.requiresPasswordChange) {
+      logInfo('AUTH_CLIENT_PASSWORD_CHANGE_REQUIRED', { rid: req.rid, userId: result.user.id, ip: meta.ip });
+      return res.status(200).json({
+         message: 'Password change required',
+         data: {
+            requiresPasswordChange: true,
+            changePasswordToken: result.changePasswordToken,
+            user: result.user,
+         },
+      });
+   }
+
    // caso 2: login directo
    const { accessToken, refreshToken, user } = result;
    logInfo('AUTH_LOGIN_OK', { rid: req.rid, userId: user.id, ip: meta.ip, ua: meta.userAgent });
@@ -70,12 +83,42 @@ const clientLogin = asyncHandler(async (req, res) => {
    const { username, password } = req.body;
    const meta = { rid: req.rid, ip: req.ip, userAgent: req.get('user-agent') || '-' };
 
-   const { accessToken, refreshToken, user } = await service.loginClient(username, password, meta);
+   const result = await service.loginClient(username, password, meta);
+   if (result.requiresPasswordChange) {
+      logInfo('AUTH_CLIENT_PASSWORD_CHANGE_REQUIRED', { rid: req.rid, userId: result.user.id, ip: meta.ip });
+      return res.status(200).json({
+         message: 'Password change required',
+         data: {
+            requiresPasswordChange: true,
+            changePasswordToken: result.changePasswordToken,
+            user: result.user,
+         },
+      });
+   }
+
+   const { accessToken, refreshToken, user } = result;
    logInfo('AUTH_CLIENT_LOGIN_OK', { rid: req.rid, userId: user.id, ip: meta.ip, ua: meta.userAgent });
 
    return res.status(200).json({
       message: 'Login successful',
       data: { accessToken, refreshToken, user }
+   });
+});
+
+const completeClientFirstLogin = asyncHandler(async (req, res) => {
+   const { changePasswordToken, newPassword } = req.body;
+   const meta = { rid: req.rid, ip: req.ip, userAgent: req.get('user-agent') || '-' };
+
+   const { accessToken, refreshToken, user } = await service.completeClientFirstLogin(
+      changePasswordToken,
+      newPassword,
+      meta
+   );
+   logInfo('AUTH_CLIENT_FIRST_LOGIN_PASSWORD_CHANGED', { rid: req.rid, userId: user.id, ip: meta.ip });
+
+   return res.status(200).json({
+      message: 'Contraseña actualizada exitosamente',
+      data: { accessToken, refreshToken, user },
    });
 });
 
@@ -243,6 +286,7 @@ const verify2FALogin = asyncHandler(async (req, res) => {
 module.exports = {
    login,
    clientLogin,
+   completeClientFirstLogin,
    refresh,
    recovery,
    resetPassword,
