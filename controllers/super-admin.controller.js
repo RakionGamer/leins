@@ -466,7 +466,8 @@ const sendClientWelcomeEmail = asyncHandler(async (req, res) => {
    const { userId } = req.params;
    const { temporaryPassword } = req.body || {};
 
-   const client = await service.getClientUserById({ actorId, userId });
+   const out = await service.getClientUserById({ actorId, userId });
+   const client = out?.client || out;
    if (!client?.email) {
       throw boom.badRequest('El cliente no tiene un email configurado');
    }
