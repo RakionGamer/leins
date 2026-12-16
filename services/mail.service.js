@@ -98,18 +98,19 @@ class MailService {
    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
    <title>Bienvenido a Jeito</title>
    <!--[if !mso]><!-->
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
    <style type="text/css">
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
    </style>
    <!--<![endif]-->
 </head>
 <body style="margin:0;padding:0;background-color:#F4F7FC;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0A1A3F;-webkit-font-smoothing:antialiased;">
-   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F7FC;padding:40px 16px;">
+   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F4F7FC;padding:40px 16px;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
       <tr>
-         <td align="center">
-            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:16px;border:1px solid #E2EAFD;overflow:hidden;">
+         <td align="center" style="font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:16px;border:1px solid #E2EAFD;overflow:hidden;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
 
-               <!-- HEADER LIMPIO BLANCO CON GIF GRANDE -->
+               <!-- HEADER LIMPIO BLANCO CON LOGO JEITO -->
                <tr>
                   <td align="center" style="background-color:#FFFFFF;padding:36px 40px 24px 40px;border-bottom:1px solid #EEF3FF;">
                      ${heroImageHtml}
@@ -150,7 +151,9 @@ class MailService {
                                  </tr>
                                  <tr>
                                     <td style="padding:10px 0 2px 0;font-size:13px;font-weight:400;color:#64748B;">Contraseña</td>
-                                    <td align="right" style="padding:10px 0 2px 0;font-size:14px;font-weight:600;color:#1F6BFF;font-family:'Courier New',Courier,monospace;">${safePass}</td>
+                                    <td align="right" style="padding:10px 0 2px 0;">
+                                       <span style="display:inline-block;background-color:#EEF4FF;color:#1F6BFF;font-size:13.5px;font-weight:600;padding:4px 10px;border-radius:6px;letter-spacing:0.3px;">${safePass}</span>
+                                    </td>
                                  </tr>
                               </table>
                            </td>
