@@ -3847,7 +3847,7 @@ export default function BankCartolasPage() {
             }}
          />
 
-         {reconciliationDetailTxId != null && (
+         {reconciliationDetailTxId != null && typeof document !== 'undefined' && createPortal(
             <div
                className="fixed inset-0 z-[200] bg-[#0A1A3F]/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
                onClick={() => setReconciliationDetailTxId(null)}
@@ -4002,7 +4002,8 @@ export default function BankCartolasPage() {
                      )}
                   </div>
                </div>
-            </div>
+            </div>,
+            document.body
          )}
 
          <BatchBoletearConfirmModal

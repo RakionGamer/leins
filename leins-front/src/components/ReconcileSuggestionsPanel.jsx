@@ -687,8 +687,8 @@ export default function ReconcileSuggestionsPanel({
             </div>
          </section>
 
-         {linksFor != null && (
-            <div className="fixed inset-0 bg-[#0A1A3F]/40 backdrop-blur-[1px] flex items-end sm:items-center justify-center z-50 p-3" onClick={() => setLinksFor(null)}>
+         {linksFor != null && typeof document !== 'undefined' && createPortal(
+            <div className="fixed inset-0 bg-[#0A1A3F]/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center z-[200] p-3" onClick={() => setLinksFor(null)}>
                <div className="bg-white rounded-2xl border border-[#E2EAFD] shadow-2xl w-[95vw] max-w-4xl max-h-[80vh] overflow-auto text-[#0A1A3F]" onClick={(e) => e.stopPropagation()}>
                   <div className="p-4 border-b border-[#E2EAFD] flex items-center justify-between sticky top-0 bg-white">
                      <div className="font-black font-nunito text-base text-[#0A1A3F]">Historial de movimiento #{linksFor}</div>
@@ -747,7 +747,8 @@ export default function ReconcileSuggestionsPanel({
                      )}
                   </div>
                </div>
-            </div>
+            </div>,
+            document.body
          )}
 
          {pendingGroup && createPortal(
