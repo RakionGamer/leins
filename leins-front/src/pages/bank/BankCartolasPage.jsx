@@ -3849,26 +3849,23 @@ export default function BankCartolasPage() {
 
          {reconciliationDetailTxId != null && (
             <div
-               className="fixed inset-0 z-[200] bg-black/50 flex items-end sm:items-center justify-center"
+               className="fixed inset-0 z-[200] bg-[#0A1A3F]/45 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
                onClick={() => setReconciliationDetailTxId(null)}
             >
                <div
-                  className="w-[95vw] max-w-3xl max-h-[85vh] overflow-hidden bg-[var(--bg-content)] rounded-2xl shadow-2xl flex flex-col opacity-0 translate-y-2 animate-[fadeInUp_.2s_ease-out_forwards]"
+                  className="w-[95vw] max-w-4xl max-h-[85vh] overflow-hidden bg-white border border-[#E2EAFD] rounded-2xl shadow-2xl flex flex-col text-[#0A1A3F] font-sans opacity-0 translate-y-2 animate-[fadeInUp_.2s_ease-out_forwards]"
                   onClick={(e) => e.stopPropagation()}
                >
-                  <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between shrink-0">
-                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="shrink-0 w-9 h-9 rounded-lg bg-[var(--brand-soft-bg,rgba(0,0,0,.06))] flex items-center justify-center text-[var(--brand)]">
-                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 12l2 2 4-4" /><circle cx="12" cy="12" r="9" /></svg>
-                        </div>
-                        <div className="min-w-0">
-                           <div className="text-lg font-semibold text-[var(--heading)] truncate">Detalle de conciliación</div>
-                           <div className="text-xs text-[var(--text-soft)]">Movimiento bancario #{reconciliationDetailTxId}</div>
+                  <div className="px-6 py-4 border-b border-[#E2EAFD] flex items-center justify-between shrink-0 bg-white">
+                     <div className="min-w-0">
+                        <div className="text-lg font-black font-nunito text-[#0A1A3F] truncate">Detalle de conciliación</div>
+                        <div className="text-xs font-medium text-[#55607A] mt-0.5">
+                           Movimiento bancario <span className="font-mono font-bold text-[#1F6BFF]">#{reconciliationDetailTxId}</span>
                         </div>
                      </div>
                      <button
                         type="button"
-                        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-soft)] hover:bg-[var(--surface-1)] hover:text-[var(--text-main)] transition-colors"
+                        className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full border border-[#E2EAFD] bg-white text-[#55607A] hover:bg-[#EEF3FF] hover:text-[#0A1A3F] transition-colors cursor-pointer"
                         onClick={() => setReconciliationDetailTxId(null)}
                         aria-label="Cerrar"
                      >
@@ -3876,17 +3873,16 @@ export default function BankCartolasPage() {
                      </button>
                   </div>
 
-                  <div className="p-5 overflow-auto">
+                  <div className="p-6 overflow-auto light-scrollbar space-y-5">
                      {loadingReconciliationDetail ? (
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
                            {[0, 1, 2].map((i) => (
-                              <div key={i} className="h-11 rounded-lg bg-[var(--surface-1)] animate-pulse" />
+                              <div key={i} className="h-12 rounded-xl bg-[#F8FAFF] border border-[#E2EAFD] animate-pulse" />
                            ))}
                         </div>
                      ) : reconciliationDetailRows.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center text-center py-12 text-[var(--text-soft)]">
-                           <div className="w-12 h-12 mb-3 rounded-full bg-[var(--surface-1)] flex items-center justify-center text-xl">🔍</div>
-                           <div className="text-sm">No se encontraron aplicaciones para este movimiento.</div>
+                        <div className="flex flex-col items-center justify-center text-center py-12 text-[#8E9BB5]">
+                           <div className="text-sm font-semibold text-[#55607A]">No se encontraron aplicaciones para este movimiento.</div>
                         </div>
                      ) : (
                         <>
@@ -3897,86 +3893,102 @@ export default function BankCartolasPage() {
                               const isComplete = pending <= 0.01;
 
                               return (
-                                 <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] px-4 py-3">
-                                       <div className="text-xs text-[var(--text-soft)] mb-1">Monto del movimiento</div>
-                                       <div className="text-lg font-semibold text-[var(--heading)]">{fmtCLP(totalAmount)}</div>
+                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                                    <div className="rounded-2xl border border-[#E2EAFD] bg-[#F8FAFF] px-4 py-3.5">
+                                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#55607A]">Monto del movimiento</div>
+                                       <div className="text-xl font-black font-nunito text-[#0A1A3F] tabular-nums mt-1">{fmtCLP(totalAmount)}</div>
                                     </div>
-                                    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-1)] px-4 py-3">
-                                       <div className="text-xs text-[var(--text-soft)] mb-1">Total aplicado</div>
-                                       <div className="text-lg font-semibold text-[var(--heading)]">{fmtCLP(totalApplied)}</div>
+                                    <div className="rounded-2xl border border-[#DCE6FF] bg-[#EEF3FF] px-4 py-3.5">
+                                       <div className="text-[10px] font-bold uppercase tracking-wider text-[#1F6BFF]">Total aplicado</div>
+                                       <div className="text-xl font-black font-nunito text-[#1F6BFF] tabular-nums mt-1">{fmtCLP(totalApplied)}</div>
                                     </div>
                                     <div
-                                       className="rounded-xl border px-4 py-3"
-                                       style={{
-                                          borderColor: isComplete ? 'var(--success)' : 'var(--warning)',
-                                          background: isComplete ? 'var(--success-bg)' : 'var(--warning-bg)',
-                                       }}
+                                       className={`rounded-2xl px-4 py-3.5 ${
+                                          isComplete
+                                             ? 'bg-[#1F6BFF] text-white shadow-xs'
+                                             : 'border border-[#FDE68A] bg-[#FFF6E5]'
+                                       }`}
                                     >
-                                       <div className="text-xs mb-1" style={{ color: isComplete ? 'var(--success)' : 'var(--warning)' }}>
+                                       <div className={`text-[10px] font-bold uppercase tracking-wider ${isComplete ? 'text-white/85' : 'text-[#B86E00]'}`}>
                                           Saldo por conciliar
                                        </div>
-                                       <div className="text-lg font-bold" style={{ color: isComplete ? 'var(--success)' : 'var(--warning)' }}>
-                                          {isComplete ? '✓ Conciliado' : fmtCLP(pending)}
+                                       <div className={`text-xl font-black font-nunito tabular-nums mt-1 ${isComplete ? 'text-white' : 'text-[#B86E00]'}`}>
+                                          {isComplete ? 'Conciliado al 100%' : fmtCLP(pending)}
                                        </div>
                                     </div>
                                  </div>
                               );
                            })()}
 
-                           <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-                              <table className="min-w-full text-sm">
-                                 <thead className="bg-[var(--surface-2)] text-[var(--heading)]">
+                           <div className="overflow-x-auto rounded-2xl border border-[#E2EAFD] bg-white">
+                              <table className="min-w-full text-xs text-left">
+                                 <thead className="bg-[#F8FAFF] border-b border-[#E2EAFD] text-[#55607A] font-bold">
                                     <tr>
-                                       <th className="text-left p-3 font-medium">Documento</th>
-                                       <th className="text-left p-3 font-medium">Fecha doc.</th>
-                                       <th className="text-left p-3 font-medium">RUT</th>
-                                       <th className="text-right p-3 font-medium">Monto doc.</th>
-                                       <th className="text-right p-3 font-medium">Aplicado</th>
-                                       <th className="text-right p-3 font-medium">Acciones</th>
+                                       <th className="py-3 px-4 whitespace-nowrap">Documento</th>
+                                       <th className="py-3 px-4 whitespace-nowrap">Fecha doc.</th>
+                                       <th className="py-3 px-4 whitespace-nowrap">RUT / Descripción</th>
+                                       <th className="py-3 px-4 text-right whitespace-nowrap">Monto doc.</th>
+                                       <th className="py-3 px-4 text-right whitespace-nowrap">Aplicado</th>
+                                       <th className="py-3 px-4 text-right whitespace-nowrap">Acciones</th>
                                     </tr>
                                  </thead>
-                                 <tbody className="divide-y divide-[var(--border-subtle)]">
+                                 <tbody className="divide-y divide-[#EFF3FF]">
                                     {reconciliationDetailRows.map((row) => {
                                        const isBankMatch = row.kind === 'bank_transaction';
                                        const tag = isBankMatch ? null : docTag(row.doc_type_code);
+                                       const rawDate = row.issue_date ? String(row.issue_date).slice(0, 10) : '';
+                                       const cleanDate = rawDate
+                                          ? (() => {
+                                               const parts = rawDate.split('-');
+                                               return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : rawDate;
+                                            })()
+                                          : '—';
+                                       const counterpartyText = isBankMatch ? (row.bank_description || '—') : (row.counterparty_rut || '—');
 
                                        return (
-                                          <tr key={`${row.kind || 'document'}-${row.id}`} className="hover:bg-[var(--surface-1)] transition-colors">
-                                             <td className="p-3">
+                                          <tr key={`${row.kind || 'document'}-${row.id}`} className="hover:bg-[#F8FAFF] transition-colors">
+                                             <td className="py-3.5 px-4 whitespace-nowrap">
                                                 {isBankMatch ? (
-                                                   <span className="inline-flex items-center rounded-md overflow-hidden text-[10px] font-semibold">
-                                                      <span className="px-2 h-5 flex items-center bg-[var(--brand)] text-white">
+                                                   <span className="inline-flex items-center rounded-full overflow-hidden border border-[#E2EAFD] text-[10px] font-bold whitespace-nowrap">
+                                                      <span className="px-2.5 py-0.5 bg-[#1F6BFF] text-white font-black">
                                                          {row.target_bank_type === 'expense' ? 'Cargo' : 'Abono'}
                                                       </span>
-                                                      <span className="px-2 h-5 flex items-center bg-[var(--bg-content)] text-[var(--text-soft)] border border-l-0 border-[var(--border-subtle)]">
+                                                      <span className="px-2.5 py-0.5 bg-[#F8FAFF] text-[#0A1A3F] font-mono">
                                                          {row.folio || `MOV-${row.target_bank_transaction_id}`}
                                                       </span>
                                                    </span>
                                                 ) : (
-                                                   <span className="inline-flex items-center rounded-md overflow-hidden text-[10px] font-semibold">
-                                                      <span className="px-2 h-5 flex items-center" style={{ background: tag.color, color: '#fff' }}>
+                                                   <span className="inline-flex items-center rounded-full overflow-hidden border border-[#E2EAFD] text-[10px] font-bold whitespace-nowrap">
+                                                      <span className="px-2.5 py-0.5 font-black" style={{ background: tag.color, color: '#fff' }}>
                                                          {tag.abbr}
                                                       </span>
-                                                      <span className="px-2 h-5 flex items-center bg-[var(--bg-content)] text-[var(--text-soft)] border border-l-0 border-[var(--border-subtle)]">
+                                                      <span className="px-2.5 py-0.5 bg-[#F8FAFF] text-[#0A1A3F] font-mono">
                                                          {row.folio || row.document_id}
                                                       </span>
                                                    </span>
                                                 )}
                                              </td>
-                                             <td className="p-3 text-[var(--text-main)]">{row.issue_date || '-'}</td>
-                                             <td className="p-3 text-[var(--text-main)]">{isBankMatch ? (row.bank_description || '-') : (row.counterparty_rut || '-')}</td>
-                                             <td className="p-3 text-right text-[var(--text-main)]">{fmtCLP(row.doc_amount || 0)}</td>
-                                             <td className="p-3 text-right font-semibold text-[var(--heading)]">{fmtCLP(row.amount_applied || 0)}</td>
-                                             <td className="p-3 text-right">
+                                             <td className="py-3.5 px-4 text-[#55607A] font-medium tabular-nums whitespace-nowrap">
+                                                {cleanDate}
+                                             </td>
+                                             <td className="py-3.5 px-4 text-[#0A1A3F] font-semibold max-w-[240px] truncate" title={counterpartyText}>
+                                                {counterpartyText}
+                                             </td>
+                                             <td className="py-3.5 px-4 text-right font-mono text-[#55607A] tabular-nums whitespace-nowrap">
+                                                {fmtCLP(row.doc_amount || 0)}
+                                             </td>
+                                             <td className="py-3.5 px-4 text-right font-mono font-black text-[#0A1A3F] tabular-nums whitespace-nowrap">
+                                                {fmtCLP(row.amount_applied || 0)}
+                                             </td>
+                                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                                                 {canUnreconcile && (
                                                    <button
                                                       type="button"
-                                                      className="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--danger)] text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white transition-colors disabled:opacity-50"
+                                                      className="rounded-full px-3.5 py-1 text-xs font-bold text-[#B91C1C] bg-[#FEF2F2] hover:bg-[#FEE2E2] border border-[#FECACA] transition-colors disabled:opacity-50 cursor-pointer"
                                                       onClick={() => handleUndoReconciliation(row)}
                                                       disabled={undoingReconciliationId === row.id}
                                                    >
-                                                      {undoingReconciliationId === row.id ? "..." : "Deshacer"}
+                                                      {undoingReconciliationId === row.id ? 'Revirtiendo...' : 'Deshacer'}
                                                    </button>
                                                 )}
                                              </td>
