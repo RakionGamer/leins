@@ -4,6 +4,7 @@ import Modal from '../Modal';
 import {
    fetchDocumentReconcileCandidates,
    reconcileOne,
+   reconcileBulk,
    listReconciliations,
    unreconcile,
 } from '../../services/reconcileApi';
@@ -45,6 +46,8 @@ export default function DocumentReconcileModal({
    const [candidates, setCandidates] = useState([]);
    const [loadingCandidates, setLoadingCandidates] = useState(false);
    const [reconcilingId, setReconcilingId] = useState(null);
+   const [selectedCandidates, setSelectedCandidates] = useState([]);
+   const [bulkReconciling, setBulkReconciling] = useState(false);
 
    const [reconciliations, setReconciliations] = useState([]);
    const [loadingReconciliations, setLoadingReconciliations] = useState(false);
@@ -123,8 +126,10 @@ export default function DocumentReconcileModal({
    useEffect(() => {
       if (!isOpen || !doc?.id || !entityId) {
          setReconciliations([]);
+         setSelectedCandidates([]);
          return;
       }
+      setSelectedCandidates([]);
       loadReconciliations();
    }, [isOpen, doc?.id, entityId, loadReconciliations]);
 
@@ -146,6 +151,69 @@ export default function DocumentReconcileModal({
 
       return () => ctrl.abort();
    }, [isOpen, doc?.id, entityId, isPaid, loadCandidates]);
+
+   const toggleSelectCandidate = (candidate) => {
+      if (!candidate?.id) return;
+      setSelectedCandidates((prev) => {
+         const exists = prev.some((item) => item.id === candidate.id);
+         if (exists) return prev.filter((item) => item.id !== candidate.id);
+         return [...prev, candidate];
+      });
+   };
+
+   const handleBulkReconcile = async () => {
+      if (!entityId || !doc?.id || selectedCandidates.length === 0) return;
+      setBulkReconciling(true);
+      try {
+         let remainingDoc = Math.abs(Number(doc.remaining_amount ?? doc.total_amount ?? 0));
+         const pairs = selectedCandidates
+            .map((cand) => {
+               const candAvail = Math.abs(Number(cand.remaining_amount || cand.amount || 0));
+               const amount = remainingDoc > 0 ? Math.min(candAvail, remainingDoc) : candAvail;
+               if (remainingDoc > 0) remainingDoc = Math.max(0, remainingDoc - amount);
+               return {
+                  bank_transaction_id: Number(cand.id),
+                  document_id: Number(doc.id),
+                  amount,
+               };
+            })
+            .filter((p) => p.bank_transaction_id && p.document_id && p.amount > 0);
+
+         if (!pairs.length) {
+            toast.error('No hay monto disponible para aplicar a los movimientos seleccionados');
+            return;
+         }
+
+         if (pairs.length === 1) {
+            await reconcileOne({
+               entityId,
+               bank_transaction_id: pairs[0].bank_transaction_id,
+               document_id: pairs[0].document_id,
+               amount: pairs[0].amount,
+            });
+         } else {
+            await reconcileBulk({
+               entityId,
+               pairs,
+               method: 'manual-multi',
+            });
+         }
+
+         const totalApplied = pairs.reduce((sum, p) => sum + p.amount, 0);
+         toast.success(
+            pairs.length > 1
+               ? `${pairs.length} movimientos conciliados por ${clp(totalApplied)}`
+               : `Documento conciliado con el movimiento de ${clp(totalApplied)}`
+         );
+         setSelectedCandidates([]);
+         onSuccess?.();
+         onClose();
+      } catch (err) {
+         toast.error(err.message || 'Error al conciliar los movimientos seleccionados');
+      } finally {
+         setBulkReconciling(false);
+      }
+   };
 
    const handleReconcile = async (candidate) => {
       if (!entityId || !doc?.id || !candidate?.id) return;
@@ -176,7 +244,8 @@ export default function DocumentReconcileModal({
       if (!entityId || !recId) return;
       setUnreconcilingId(recId);
       try {
-         await unreconcile(recId, {
+         await unreconcile({
+            id: recId,
             entityId,
             kind: 'document',
          });
@@ -221,6 +290,15 @@ export default function DocumentReconcileModal({
 
    const docTotal = Number(doc.total_amount ?? doc.total ?? 0);
    const docRemaining = Number(doc.remaining_amount ?? (isPaid ? 0 : docTotal));
+   const selectedIdsSet = new Set(selectedCandidates.map((c) => c.id));
+   const selectedAvailableTotal = selectedCandidates.reduce(
+      (sum, c) => sum + Math.abs(Number(c.remaining_amount || c.amount || 0)),
+      0
+   );
+   const selectedApplicableTotal = docRemaining > 0
+      ? Math.min(selectedAvailableTotal, docRemaining)
+      : selectedAvailableTotal;
+   const remainingAfterSelection = Math.max(0, docRemaining - selectedApplicableTotal);
 
    return (
       <Modal isOpen={isOpen} onClose={onClose} title="Conciliación con Banco" maxWidth="max-w-2xl">
@@ -419,54 +497,68 @@ export default function DocumentReconcileModal({
                         {candidates.map((cand) => {
                            const isReconciling = reconcilingId === cand.id;
                            const isBestSuggestion = bestCandidateId === cand.id;
+                           const isSelected = selectedIdsSet.has(cand.id);
 
                            return (
                               <div
                                  key={cand.id}
-                                 className={`p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group ${
-                                    isBestSuggestion
+                                 onClick={() => toggleSelectCandidate(cand)}
+                                 className={`p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 group cursor-pointer ${
+                                    isSelected
+                                       ? 'border-[#1F6BFF] bg-[#EEF3FF]/80 ring-1 ring-[#1F6BFF]/30'
+                                       : isBestSuggestion
                                        ? 'border-[#1F6BFF]/40 bg-[#EEF3FF]/60 ring-1 ring-[#1F6BFF]/15 hover:border-[#1F6BFF]/70'
                                        : 'border-[#E2EAFD] bg-white hover:border-[#1F6BFF]/40 hover:bg-[#F8FAFF]'
                                  }`}
                               >
-                                 <div className="space-y-1.5 text-xs flex-1 min-w-0">
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                       {isBestSuggestion && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1F6BFF] text-white shadow-2xs">
-                                             Mejor sugerencia
-                                          </span>
-                                       )}
-                                       {cand.is_exact_amount && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
-                                             Mismo monto
-                                          </span>
-                                       )}
-                                       {cand.is_rut_match && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF3FF] text-[#1F6BFF]">
-                                             Coincide RUT
-                                          </span>
-                                       )}
-                                       {cand.is_name_match && (
-                                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
-                                             {nameMatchBadgeLabel}
-                                          </span>
-                                       )}
-                                    </div>
+                                 <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    <input
+                                       type="checkbox"
+                                       checked={isSelected}
+                                       onChange={() => toggleSelectCandidate(cand)}
+                                       onClick={(e) => e.stopPropagation()}
+                                       aria-label={`Seleccionar movimiento ${cand.description || cand.id}`}
+                                       className="mt-1 h-4 w-4 rounded border-[#CBD5E1] text-[#1F6BFF] focus:ring-[#1F6BFF] cursor-pointer shrink-0"
+                                    />
+                                    <div className="space-y-1.5 text-xs flex-1 min-w-0">
+                                       <div className="flex flex-wrap items-center gap-1.5">
+                                          {isBestSuggestion && (
+                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#1F6BFF] text-white shadow-2xs">
+                                                Mejor sugerencia
+                                             </span>
+                                          )}
+                                          {cand.is_exact_amount && (
+                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
+                                                Mismo monto
+                                             </span>
+                                          )}
+                                          {cand.is_rut_match && (
+                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF3FF] text-[#1F6BFF]">
+                                                Coincide RUT
+                                             </span>
+                                          )}
+                                          {cand.is_name_match && (
+                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-700">
+                                                {nameMatchBadgeLabel}
+                                             </span>
+                                          )}
+                                       </div>
 
-                                    <div className="font-bold text-[#0A1A3F] truncate text-sm font-nunito" title={cand.description}>
-                                       {cand.description || '(Sin descripción)'}
-                                    </div>
+                                       <div className="font-bold text-[#0A1A3F] truncate text-sm font-nunito" title={cand.description}>
+                                          {cand.description || '(Sin descripción)'}
+                                       </div>
 
-                                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#55607A] font-mono">
-                                       <span>{fmtDate(cand.issue_date)}</span>
-                                       <span>•</span>
-                                       <span>{cand.account_label || 'Cuenta Bancaria'}</span>
-                                       {cand.document_ref && (
-                                          <>
-                                             <span>•</span>
-                                             <span>N°: {cand.document_ref}</span>
-                                          </>
-                                       )}
+                                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#55607A] font-mono">
+                                          <span>{fmtDate(cand.issue_date)}</span>
+                                          <span>•</span>
+                                          <span>{cand.account_label || 'Cuenta Bancaria'}</span>
+                                          {cand.document_ref && (
+                                             <>
+                                                <span>•</span>
+                                                <span>N°: {cand.document_ref}</span>
+                                             </>
+                                          )}
+                                       </div>
                                     </div>
                                  </div>
 
@@ -482,28 +574,82 @@ export default function DocumentReconcileModal({
                                        )}
                                     </div>
 
-                                    <button
-                                       type="button"
-                                       onClick={() => handleReconcile(cand)}
-                                       disabled={isReconciling || Boolean(reconcilingId)}
-                                       className="px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#1F6BFF] hover:bg-[#1657D7] shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
-                                    >
-                                       {isReconciling ? (
-                                          <>
-                                             <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
-                                             <span>Conciliando...</span>
-                                          </>
-                                       ) : (
-                                          <>
-                                             <LinkIcon className="w-3.5 h-3.5" />
-                                             <span>Conciliar</span>
-                                          </>
-                                       )}
-                                    </button>
+                                    {selectedCandidates.length === 0 && (
+                                       <button
+                                          type="button"
+                                          onClick={(e) => {
+                                             e.stopPropagation();
+                                             handleReconcile(cand);
+                                          }}
+                                          disabled={isReconciling || Boolean(reconcilingId) || bulkReconciling}
+                                          className="px-4 py-1.5 rounded-full text-xs font-bold text-white bg-[#1F6BFF] hover:bg-[#1657D7] shadow-xs transition disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
+                                       >
+                                          {isReconciling ? (
+                                             <>
+                                                <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
+                                                <span>Conciliando...</span>
+                                             </>
+                                          ) : (
+                                             <>
+                                                <LinkIcon className="w-3.5 h-3.5" />
+                                                <span>Conciliar</span>
+                                             </>
+                                          )}
+                                       </button>
+                                    )}
                                  </div>
                               </div>
                            );
                         })}
+                     </div>
+                  )}
+
+                  {/* Barra de conciliación múltiple */}
+                  {selectedCandidates.length > 0 && (
+                     <div className="p-3.5 rounded-2xl bg-[#0A1A3F] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                        <div className="space-y-0.5 text-xs">
+                           <div className="font-black font-nunito flex items-center gap-2">
+                              <span>{selectedCandidates.length} {selectedCandidates.length === 1 ? 'movimiento seleccionado' : 'movimientos seleccionados'}</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#1F6BFF] text-white tabular-nums">
+                                 Aplicar: {clp(selectedApplicableTotal)}
+                              </span>
+                           </div>
+                           <div className="text-[11px] text-white/75 tabular-nums">
+                              Disponible seleccionado: {clp(selectedAvailableTotal)}
+                              {docRemaining > 0 && (
+                                 <> · Saldo restante doc.: <span className="font-bold text-white">{clp(remainingAfterSelection)}</span></>
+                              )}
+                           </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0">
+                           <button
+                              type="button"
+                              onClick={() => setSelectedCandidates([])}
+                              disabled={bulkReconciling}
+                              className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white/85 hover:text-white hover:bg-white/10 border border-white/20 transition cursor-pointer disabled:opacity-50"
+                           >
+                              Limpiar
+                           </button>
+                           <button
+                              type="button"
+                              onClick={handleBulkReconcile}
+                              disabled={bulkReconciling}
+                              className="px-4 py-1.5 rounded-full text-xs font-black text-white bg-[#1F6BFF] hover:bg-[#1657D7] shadow-xs transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                           >
+                              {bulkReconciling ? (
+                                 <>
+                                    <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
+                                    <span>Conciliando...</span>
+                                 </>
+                              ) : (
+                                 <>
+                                    <LinkIcon className="w-3.5 h-3.5" />
+                                    <span>Conciliar ({selectedCandidates.length})</span>
+                                 </>
+                              )}
+                           </button>
+                        </div>
                      </div>
                   )}
                </div>

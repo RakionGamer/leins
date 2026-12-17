@@ -220,6 +220,8 @@ export default function RemunerationsPage() {
          counterparty_rut: doc.counterparty_rut,
          counterparty_name: doc.counterparty_name,
          total_amount: doc.liquido_a_pagar,
+         remaining_amount: doc.remaining_amount,
+         is_reconciled: Number(doc.remaining_amount ?? 0) <= 0,
          issue_date: doc.issue_date,
       });
    };
