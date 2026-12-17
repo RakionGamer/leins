@@ -84,15 +84,22 @@ export default function EmployeeLedgerModal({ isOpen, onClose, entityId, employe
                                  <td className="px-3 py-2.5 text-right font-mono text-amber-600">{clp(s.remaining_amount)}</td>
                                  <td className="px-3 py-2.5 text-center">
                                     <span
-                                       className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                                       className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold ${
                                           s.payment_status === 'PAID'
-                                             ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                                             ? 'bg-[#EEF3FF] text-[#1F6BFF]'
                                              : s.payment_status === 'PARTIAL'
-                                             ? 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
-                                             : 'bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-300'
+                                             ? 'bg-[#FFF6E5] text-[#B86E00]'
+                                             : 'bg-[#0A1A3F] text-white'
                                        }`}
                                     >
-                                       {s.payment_status === 'PAID' ? 'Pagado' : s.payment_status === 'PARTIAL' ? 'Parcial' : 'Pendiente'}
+                                       <span
+                                          className={`w-1.5 h-1.5 rounded-full ${
+                                             s.payment_status === 'PARTIAL' ? 'bg-[#B86E00]' : 'bg-[#1F6BFF]'
+                                          }`}
+                                       />
+                                       <span>
+                                          {s.payment_status === 'PAID' ? 'Pagado' : s.payment_status === 'PARTIAL' ? 'Parcial' : 'Pendiente'}
+                                       </span>
                                     </span>
                                  </td>
                                  <td className="px-3 py-2.5 text-right">

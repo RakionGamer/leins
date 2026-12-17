@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Modal from '../../../components/Modal';
+import DateInput from '../../../components/DateInput';
 import AccountSelect from '../../../components/accounting/AccountSelect';
 import CostCenterSelect from '../../../components/accounting/CostCenterSelect';
 import { createPayrollSlip } from '../../../services/payrollApi';
@@ -159,12 +160,11 @@ export default function PayrollSlipFormModal({
                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                      <label className="block text-[11px] font-bold text-[#55607A] mb-1">Período *</label>
-                     <input
-                        type="month"
-                        required
-                        value={periodStr}
-                        onChange={(e) => setPeriodStr(e.target.value)}
-                        className={inputCls}
+                     <DateInput
+                        value={periodStr ? `${periodStr}-01` : ''}
+                        onChange={(ymd) => setPeriodStr(ymd ? String(ymd).slice(0, 7) : '')}
+                        placeholder="Seleccionar período"
+                        className={`${inputCls} flex items-center cursor-pointer`}
                      />
                   </div>
                   <div>

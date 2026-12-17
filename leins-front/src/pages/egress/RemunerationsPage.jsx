@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useEntityRequired } from '../../hooks/useEntityRequired';
 import {
    listPayrollEmployees,
+   updatePayrollEmployee,
    deletePayrollEmployee,
    listPayrollSlips,
    deletePayrollSlip,
@@ -62,7 +63,8 @@ export default function RemunerationsPage() {
    const [slipFormOpen, setSlipFormOpen] = useState(false);
    const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
    const [editingEmployee, setEditingEmployee] = useState(null);
-   const [detailSlipId, setDetailSlipId] = useState(null);
+   const [deleting, setDeleting] = useState(null);
+   const [togglingEmployeeId, setTogglingEmployeeId] = useState(null);
    const [ledgerEmployeeId, setLedgerEmployeeId] = useState(null);
    const [reconcileDoc, setReconcileDoc] = useState(null);
 
@@ -190,6 +192,23 @@ export default function RemunerationsPage() {
          loadData();
       } catch (err) {
          toast.error(err.message || 'No se pudo eliminar el colaborador');
+      }
+   };
+
+   const handleToggleEmployeeStatus = async (emp) => {
+      if (!entityId || !emp?.id || togglingEmployeeId === emp.id) return;
+      const nextActive = !emp.is_active;
+      setTogglingEmployeeId(emp.id);
+      try {
+         await updatePayrollEmployee(entityId, emp.id, { is_active: nextActive });
+         setEmployees((prev) =>
+            prev.map((item) => (item.id === emp.id ? { ...item, is_active: nextActive } : item))
+         );
+         toast.success(nextActive ? `${emp.name} activado` : `${emp.name} marcado como inactivo`);
+      } catch (err) {
+         toast.error(err.message || 'No se pudo actualizar el estado del colaborador');
+      } finally {
+         setTogglingEmployeeId(null);
       }
    };
 
@@ -515,13 +534,13 @@ export default function RemunerationsPage() {
                               const periodTag = `${s.period_year}-${String(s.period_month).padStart(2, '0')}`;
                               return (
                                  <tr key={s.id} className="hover:bg-[#F8FAFF] transition-colors">
-                                    {/* Folio pill estilo Chipax */}
+                                    {/* Folio pill */}
                                     <td className="py-3.5 px-3 whitespace-nowrap">
                                        <span
                                           className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-black tracking-wide ${
                                              s.is_previred
-                                                ? 'bg-violet-600 text-white'
-                                                : 'bg-indigo-600 text-white'
+                                                ? 'bg-[#0A1A3F] text-white'
+                                                : 'bg-[#1F6BFF] text-white'
                                           }`}
                                        >
                                           {s.is_previred ? `PRV · ${periodTag}` : `REM · ${periodTag}`}
@@ -531,7 +550,7 @@ export default function RemunerationsPage() {
                                     {/* Clasificación: período + centro costo / cuenta */}
                                     <td className="py-3.5 px-3">
                                        <div className="flex flex-wrap items-center gap-1.5">
-                                          <span className="inline-block px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-bold">
+                                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#EFF3FF] text-[#1F6BFF] text-[10px] font-bold">
                                              {periodTag}
                                           </span>
                                           <span className="text-xs text-[#0A1A3F] font-medium">
@@ -572,18 +591,20 @@ export default function RemunerationsPage() {
                                                 <button
                                                    type="button"
                                                    onClick={() => openReconcile(s)}
-                                                   className="px-3.5 py-1 text-[11px] font-bold rounded-full bg-[#1F6BFF] text-white hover:bg-[#1657D7] shadow-xs transition-colors cursor-pointer"
+                                                   className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#0A1A3F] text-white hover:bg-[#13285C] transition-colors cursor-pointer shadow-xs"
                                                 >
-                                                   Asignar Pago
+                                                   <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                                                   <span>Asignar Pago</span>
                                                 </button>
                                              </>
                                           ) : (
                                              <button
                                                 type="button"
                                                 onClick={() => openReconcile(s)}
-                                                className="px-3 py-1 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-700 hover:bg-emerald-200 transition-colors cursor-pointer"
+                                                className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-[#EEF3FF] text-[#1F6BFF] hover:bg-[#DCE5FF] transition-colors cursor-pointer shadow-xs"
                                              >
-                                                Pagado ({clp(s.paid_amount)})
+                                                <span className="w-2 h-2 rounded-full bg-[#1F6BFF]" />
+                                                <span>Pagado ({clp(s.paid_amount)})</span>
                                              </button>
                                           )}
                                        </div>
@@ -702,13 +723,33 @@ export default function RemunerationsPage() {
                                     <td className="py-3.5 px-3 text-xs text-[#55607A]">{emp.email || '—'}</td>
                                     <td className="py-3.5 px-3 text-xs text-[#55607A]">{emp.notes || '—'}</td>
                                     <td className="py-3.5 px-3 text-center">
-                                       <span
-                                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                                             emp.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-[#EEF3FF] text-[#55607A]'
-                                          }`}
-                                       >
-                                          {emp.is_active ? 'Activo' : 'Inactivo'}
-                                       </span>
+                                       <div className="inline-flex items-center gap-2">
+                                          <button
+                                             type="button"
+                                             role="switch"
+                                             aria-checked={Boolean(emp.is_active)}
+                                             aria-label={`Estado de ${emp.name}`}
+                                             disabled={togglingEmployeeId === emp.id}
+                                             onClick={() => handleToggleEmployeeStatus(emp)}
+                                             className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#1F6BFF]/40 disabled:opacity-50 cursor-pointer ${
+                                                emp.is_active ? 'bg-[#1F6BFF]' : 'bg-[#CBD5E1]'
+                                             }`}
+                                             title={emp.is_active ? 'Desactivar colaborador' : 'Activar colaborador'}
+                                          >
+                                             <span
+                                                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                                                   emp.is_active ? 'translate-x-4' : 'translate-x-0'
+                                                }`}
+                                             />
+                                          </button>
+                                          <span
+                                             className={`text-[11px] font-bold ${
+                                                emp.is_active ? 'text-[#1F6BFF]' : 'text-[#8E9BB5]'
+                                             }`}
+                                          >
+                                             {emp.is_active ? 'Activo' : 'Inactivo'}
+                                          </span>
+                                       </div>
                                     </td>
                                     <td className="py-3.5 px-3 text-right whitespace-nowrap">
                                        <div className="inline-flex items-center gap-1.5">
