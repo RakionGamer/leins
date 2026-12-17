@@ -302,12 +302,9 @@ export default function DocumentReconcileModal({
 
                   {loadingReconciliations ? (
                      <div className="rounded-2xl border border-[#E2EAFD] bg-white p-4 flex items-center justify-between animate-pulse shadow-xs">
-                        <div className="flex items-center gap-3">
-                           <div className="h-10 w-10 rounded-xl bg-[#EFF3FF]" />
-                           <div className="space-y-2">
-                              <div className="h-3.5 w-44 bg-[#EFF3FF] rounded-md" />
-                              <div className="h-3 w-60 bg-[#F8FAFF] rounded-md" />
-                           </div>
+                        <div className="space-y-2">
+                           <div className="h-3.5 w-44 bg-[#EFF3FF] rounded-md" />
+                           <div className="h-3 w-60 bg-[#F8FAFF] rounded-md" />
                         </div>
                         <div className="h-8 w-24 bg-[#EFF3FF] rounded-full" />
                      </div>
@@ -325,31 +322,26 @@ export default function DocumentReconcileModal({
                                  key={rec.id}
                                  className="rounded-2xl border border-[#E2EAFD] bg-white p-4 shadow-xs hover:border-[#1F6BFF]/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                               >
-                                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                                    <div className="h-10 w-10 rounded-xl bg-[#EFF3FF] text-[#1F6BFF] flex items-center justify-center shrink-0">
-                                       <BuildingLibraryIcon className="w-5 h-5" />
-                                    </div>
-                                    <div className="space-y-1 min-w-0 flex-1">
-                                       <div className="flex flex-wrap items-center gap-1.5">
-                                          <span className="font-black font-nunito text-sm text-[#0A1A3F]">{bankName}</span>
-                                          {accountLabel && (
-                                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F8FAFF] border border-[#E2EAFD] text-[#55607A] font-mono">
-                                                {accountLabel}
-                                             </span>
-                                          )}
-                                          {txDate && (
-                                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF3FF] text-[#1F6BFF] font-mono">
-                                                <CalendarDaysIcon className="w-3 h-3" />
-                                                {fmtDate(txDate)}
-                                             </span>
-                                          )}
-                                       </div>
-                                       {txDesc && (
-                                          <div className="text-[#55607A] text-xs truncate" title={txDesc}>
-                                             {txDesc}
-                                          </div>
+                                 <div className="space-y-1.5 min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                       <span className="font-black font-nunito text-sm text-[#0A1A3F]">{bankName}</span>
+                                       {accountLabel && (
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F8FAFF] border border-[#E2EAFD] text-[#55607A] font-mono">
+                                             {accountLabel}
+                                          </span>
+                                       )}
+                                       {txDate && (
+                                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#55607A] tabular-nums">
+                                             <CalendarDaysIcon className="w-3.5 h-3.5 text-[#8E9BB5]" />
+                                             <span>{fmtDate(txDate)}</span>
+                                          </span>
                                        )}
                                     </div>
+                                    {txDesc && (
+                                       <div className="text-[#55607A] text-xs truncate" title={txDesc}>
+                                          {txDesc}
+                                       </div>
+                                    )}
                                  </div>
 
                                  <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#EFF3FF]">

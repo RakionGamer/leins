@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEntity } from '../context/EntityContext';
-import { startSiiSync } from '../services/entitiesApi';
+import { listSiiSyncJobs, startSiiSync } from '../services/entitiesApi';
 import { toast } from './Toaster';
+
+const INITIAL_POLL_DELAY_MS = 3000;
+const POLL_INTERVAL_MS = 4000;
+const MAX_POLL_DURATION_MS = 10 * 60 * 1000;
+const MAX_CONSECUTIVE_ERRORS = 5;
 
 const SII_SYNC_CONFIG = {
    invoices: {
@@ -34,6 +39,97 @@ export default function SiiSyncButton({ type, onSyncSuccess, label, documentType
 
    const [isOpen, setIsOpen] = useState(false);
    const [loading, setLoading] = useState(false);
+   const [trackingJob, setTrackingJob] = useState(null);
+   const onSyncSuccessRef = useRef(onSyncSuccess);
+
+   useEffect(() => {
+      onSyncSuccessRef.current = onSyncSuccess;
+   }, [onSyncSuccess]);
+
+   // Si el usuario cambia de entidad mientras hay un job en seguimiento, detener el polling
+   useEffect(() => {
+      if (trackingJob && String(trackingJob.entityId) !== String(entityId)) {
+         setTrackingJob(null);
+      }
+   }, [entityId, trackingJob]);
+
+   // Polling liviano del job en segundo plano para refrescar la tabla automáticamente al terminar
+   useEffect(() => {
+      if (!trackingJob?.jobId || !trackingJob?.entityId) return undefined;
+
+      let cancelled = false;
+      let timerId = null;
+      let consecutiveErrors = 0;
+      const abortCtrl = new AbortController();
+
+      const pollJob = async () => {
+         if (cancelled) return;
+
+         if (Date.now() - trackingJob.startedAt > MAX_POLL_DURATION_MS) {
+            setTrackingJob(null);
+            return;
+         }
+
+         try {
+            const res = await listSiiSyncJobs({
+               entityId: trackingJob.entityId,
+               type,
+               limit: 15,
+               offset: 0,
+               signal: abortCtrl.signal,
+            });
+            if (cancelled) return;
+
+            consecutiveErrors = 0;
+            const job = (res?.items || []).find((item) => String(item.id) === String(trackingJob.jobId));
+
+            if (job?.status === 'success') {
+               setTrackingJob(null);
+               const inserted = Number(job.rows_inserted || 0);
+               const updated = Number(job.rows_updated || 0);
+               const detail = (inserted > 0 || updated > 0)
+                  ? ` (${inserted} nuevas, ${updated} actualizadas)`
+                  : '';
+               toast({
+                  type: 'success',
+                  title: 'Sincronización completada',
+                  message: `${config.title} actualizada${detail}.`,
+               });
+               onSyncSuccessRef.current?.({ jobId: trackingJob.jobId, job });
+               return;
+            }
+
+            if (job?.status === 'failed') {
+               setTrackingJob(null);
+               toast({
+                  type: 'error',
+                  title: 'Sincronización fallida',
+                  message: job.error_message || `El job #${trackingJob.jobId} terminó con error.`,
+               });
+               return;
+            }
+         } catch (err) {
+            if (cancelled || err?.name === 'AbortError') return;
+            consecutiveErrors += 1;
+            if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+               setTrackingJob(null);
+               return;
+            }
+         }
+
+         if (!cancelled) {
+            timerId = setTimeout(pollJob, POLL_INTERVAL_MS);
+         }
+      };
+
+      timerId = setTimeout(pollJob, INITIAL_POLL_DELAY_MS);
+
+      return () => {
+         cancelled = true;
+         if (timerId) clearTimeout(timerId);
+         abortCtrl.abort();
+      };
+   }, [trackingJob, type, config.title]);
 
    const now = new Date();
    const [year, setYear] = useState(now.getFullYear());
@@ -74,11 +170,20 @@ export default function SiiSyncButton({ type, onSyncSuccess, label, documentType
             type: result?.duplicated ? 'warning' : 'info',
             title: result?.duplicated ? 'Proceso ya iniciado' : 'Proceso iniciado',
             message: result?.duplicated
-               ? `Ya existe una sincronización en proceso para este periodo. Job ${result.jobId}.`
-               : result?.jobId ? `Job ${result.jobId} creado. Puedes revisar el historial.` : 'El proceso corre en segundo plano.',
+               ? `Ya existe una sincronización en proceso para este periodo. Job ${result.jobId}. La tabla se actualizará al finalizar.`
+               : result?.jobId ? `Job ${result.jobId} creado. La tabla se actualizará automáticamente al finalizar.` : 'El proceso corre en segundo plano.',
          });
          setIsOpen(false);
-         onSyncSuccess?.(result);
+
+         if (result?.jobId) {
+            setTrackingJob({
+               jobId: result.jobId,
+               entityId,
+               startedAt: Date.now(),
+            });
+         } else {
+            onSyncSuccessRef.current?.(result);
+         }
       } catch (error) {
          toast({ type: 'error', title: 'Error', message: error.message });
       } finally {
@@ -90,12 +195,21 @@ export default function SiiSyncButton({ type, onSyncSuccess, label, documentType
       <>
          <button
             onClick={() => setIsOpen(true)}
+            title={trackingJob ? `Sincronizando en segundo plano (Job #${trackingJob.jobId})...` : undefined}
             className={className || "px-4 py-2 text-sm font-medium bg-indigo-600 text-white rounded-2xl hover:bg-indigo-700 transition-colors flex items-center gap-2"}
          >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
+            {(!label || typeof label === 'string') && (
+               <svg className={`w-4 h-4 ${trackingJob ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+               </svg>
+            )}
             {label || config.buttonLabel}
+            {trackingJob && (
+               <span
+                  className="inline-block w-2 h-2 rounded-full bg-[#1F6BFF] animate-pulse shrink-0"
+                  aria-label="Sincronización en curso"
+               />
+            )}
          </button>
 
          {isOpen && (
