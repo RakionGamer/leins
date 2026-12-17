@@ -366,9 +366,6 @@ export default function DocumentReconcileModal({
                <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                      <div className="flex items-center gap-2 text-xs font-black font-nunito text-[#0A1A3F]">
-                        <span className="h-6 w-6 rounded-lg bg-[#EFF3FF] text-[#1F6BFF] flex items-center justify-center">
-                           <LinkIcon className="w-3.5 h-3.5" />
-                        </span>
                         <span>Movimientos Bancarios Vinculados</span>
                         {!loadingReconciliations && reconciliations.length > 0 && (
                            <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-black bg-[#1F6BFF] text-white tabular-nums">
@@ -452,14 +449,18 @@ export default function DocumentReconcileModal({
 
             {/* Si ya está pagado/cobrado */}
             {isPaid ? (
-               <div className="px-4 py-3 rounded-2xl bg-[#E8F8F0] border border-[#A7F3D0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#065F46]">
-                     <CheckCircleIcon className="w-4 h-4 text-[#0D7A4E] shrink-0" />
-                     <span>{paidNoticeText}</span>
+               <div className="p-4 rounded-2xl bg-[#EEF3FF] border border-[#DCE6FF] flex items-start gap-3">
+                  <div className="h-8 w-8 rounded-full bg-[#1F6BFF] text-white flex items-center justify-center shrink-0 mt-0.5">
+                     <CheckCircleIcon className="w-4.5 h-4.5" />
                   </div>
-                  <span className="text-[11px] font-medium text-[#047857]">
-                     Usa &quot;Desconciliar&quot; para reasignar.
-                  </span>
+                  <div className="space-y-0.5">
+                     <div className="text-xs font-black font-nunito text-[#0A1A3F]">
+                        Conciliación completa · {paidStatusLabel} al 100%
+                     </div>
+                     <p className="text-[11.5px] text-[#55607A] leading-relaxed">
+                        {paidNoticeText}. Si necesitas reasignarlo a otro movimiento, presiona <span className="font-bold text-[#0A1A3F]">Desconciliar</span> arriba.
+                     </p>
+                  </div>
                </div>
             ) : (
                /* Sección de Búsqueda y Sugerencias de Movimientos Bancarios */
