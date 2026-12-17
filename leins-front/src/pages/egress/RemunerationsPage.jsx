@@ -63,7 +63,7 @@ export default function RemunerationsPage() {
    const [slipFormOpen, setSlipFormOpen] = useState(false);
    const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
    const [editingEmployee, setEditingEmployee] = useState(null);
-   const [deleting, setDeleting] = useState(null);
+   const [detailSlipId, setDetailSlipId] = useState(null);
    const [togglingEmployeeId, setTogglingEmployeeId] = useState(null);
    const [ledgerEmployeeId, setLedgerEmployeeId] = useState(null);
    const [reconcileDoc, setReconcileDoc] = useState(null);
