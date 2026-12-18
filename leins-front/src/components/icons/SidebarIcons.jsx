@@ -405,6 +405,16 @@ export function CandadoIcon({ className = 'w-5 h-5', ...props }) {
    );
 }
 
+export function CandadoAbiertoIcon({ className = 'w-5 h-5', ...props }) {
+   return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" {...props}>
+         <path d="M6.5 11h11a1.5 1.5 0 0 1 1.5 1.5v6a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18.5v-6A1.5 1.5 0 0 1 6.5 11z" />
+         <path d="M8 11V8a4 4 0 0 1 7.6-1.7" />
+         <circle cx="12" cy="15.5" r="1.6" fill="#1F6BFF" stroke="none" />
+      </svg>
+   );
+}
+
 export function PagarIcon({ className = 'w-5 h-5', ...props }) {
    return (
       <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" {...props}>

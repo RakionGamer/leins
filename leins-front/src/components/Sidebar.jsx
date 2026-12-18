@@ -16,6 +16,8 @@ import {
    MenuIcon,
    ChevronRightIcon,
    CerrarIcon,
+   CandadoIcon,
+   CandadoAbiertoIcon,
 } from './icons/SidebarIcons';
 import { useEntityRequired } from '../hooks/useEntityRequired';
 import { withEntityId } from '../utils/withEntityId';
@@ -23,12 +25,13 @@ import { entityScopedPaths } from '../app/routes.config';
 import { useAuth } from '../context/AuthContext';
 import { usePermissions } from '../hooks/usePermissions';
 
-export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) {
+export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed, mobileOpen = false }) {
    const { pathname } = useLocation();
    const { entityId, ready: hasActiveEntity } = useEntityRequired();
    const { isClient } = useAuth();
    const { can } = usePermissions();
    const hoverTimer = useRef(null);
+   const isCollapsed = mobileOpen ? false : collapsed;
 
    const [isPinned, setIsPinned] = useState(() => {
       try {
@@ -48,21 +51,42 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
       }
    }, [isPinned, setCollapsed]);
 
-   const canHover = useMemo(() => {
+   const supportsHover = () => {
       if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return true;
-      return window.matchMedia('(hover: hover)').matches;
-   }, []);
+      return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+   };
 
    const handleMouseEnter = () => {
-      if (!canHover || isPinned) return;
+      if (!supportsHover() || isPinned) return;
       clearTimeout(hoverTimer.current);
       hoverTimer.current = setTimeout(() => setCollapsed?.(false), 80);
    };
 
    const handleMouseLeave = () => {
-      if (!canHover || isPinned) return;
+      if (!supportsHover() || isPinned) return;
       clearTimeout(hoverTimer.current);
       hoverTimer.current = setTimeout(() => setCollapsed?.(true), 260);
+   };
+
+   const handleTogglePin = () => {
+      clearTimeout(hoverTimer.current);
+      setIsPinned((prev) => {
+         const next = !prev;
+         if (next) {
+            setCollapsed?.(false);
+         }
+         return next;
+      });
+   };
+
+   const handleToggleCollapse = () => {
+      clearTimeout(hoverTimer.current);
+      if (isCollapsed) {
+         setCollapsed?.(false);
+      } else {
+         setIsPinned(false);
+         setCollapsed?.(true);
+      }
    };
 
    useEffect(() => {
@@ -164,49 +188,87 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
          onMouseEnter={handleMouseEnter}
          onMouseLeave={handleMouseLeave}
          className={`h-full bg-[#0A1A3F] dark:bg-[#071128] dark:border-r dark:border-[#15254A] text-white p-4 flex flex-col justify-between transition-all duration-300 select-none overflow-x-hidden ${
-            collapsed ? 'w-[70px]' : 'w-[240px]'
+            isCollapsed ? 'w-[70px]' : 'w-[240px]'
          }`}
       >
-         {/* CABECERA: Logo Jeito + Toggle Menú */}
+         {/* CABECERA: Logo Jeito + Candado + Toggle Menú */}
          <div className="flex-1 flex flex-col min-h-0 overflow-x-hidden">
-            <div className="flex items-center justify-between mb-6 h-9 px-1 shrink-0">
-               <NavLink to="/dashboard" className="flex items-center">
+            <div
+               className={`flex shrink-0 ${
+                  isCollapsed
+                     ? 'flex-col items-center gap-2 mb-5'
+                     : 'items-center justify-between mb-6 h-9 px-1'
+               }`}
+            >
+               <NavLink to="/dashboard" onClick={onClose} className="flex items-center">
                   <JeitoLogo
-                     className={`${collapsed ? 'w-8' : 'w-24'} h-auto text-white transition-all`}
+                     className={`${isCollapsed ? 'w-8' : 'w-24'} h-auto text-white transition-all`}
                      dotColor="#1F6BFF"
                      textColor="#FFFFFF"
                   />
                </NavLink>
 
-               {/* Botón toggle / collapse */}
-               {!collapsed && (
+               {isCollapsed ? (
                   <button
                      type="button"
-                     onClick={() => setCollapsed?.(!collapsed)}
+                     onClick={handleToggleCollapse}
                      className="hidden md:flex items-center justify-center p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                     aria-label="Colapsar menú"
-                     title="Colapsar menú"
+                     aria-label="Expandir menú"
+                     title="Expandir menú"
                   >
                      <MenuIcon className="w-5 h-5" />
                   </button>
-               )}
+               ) : (
+                  <div className="flex items-center gap-1">
+                     {/* Botón candado para fijar / desfijar el menú en tablet y escritorio */}
+                     <button
+                        type="button"
+                        onClick={handleTogglePin}
+                        className={`hidden md:flex items-center justify-center p-1.5 rounded-lg transition-colors ${
+                           isPinned
+                              ? 'bg-[#13285C] text-white hover:bg-[#1B3573]'
+                              : 'text-white/70 hover:text-white hover:bg-white/10'
+                        }`}
+                        aria-label={isPinned ? 'Desfijar menú' : 'Fijar menú'}
+                        title={isPinned ? 'Desfijar menú' : 'Fijar menú'}
+                        aria-pressed={isPinned}
+                     >
+                        {isPinned ? (
+                           <CandadoIcon className="w-4 h-4" />
+                        ) : (
+                           <CandadoAbiertoIcon className="w-4 h-4" />
+                        )}
+                     </button>
 
-               {/* Botón cerrar para móviles */}
-               <button
-                  type="button"
-                  onClick={onClose}
-                  className="md:hidden p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10"
-                  aria-label="Cerrar menú"
-               >
-                  <CerrarIcon className="w-5 h-5" />
-               </button>
+                     {/* Botón colapsar menú */}
+                     <button
+                        type="button"
+                        onClick={handleToggleCollapse}
+                        className="hidden md:flex items-center justify-center p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                        aria-label="Colapsar menú"
+                        title="Colapsar menú"
+                     >
+                        <MenuIcon className="w-5 h-5" />
+                     </button>
+
+                     {/* Botón cerrar para móviles */}
+                     <button
+                        type="button"
+                        onClick={onClose}
+                        className="md:hidden p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10"
+                        aria-label="Cerrar menú"
+                     >
+                        <CerrarIcon className="w-5 h-5" />
+                     </button>
+                  </div>
+               )}
             </div>
 
             {/* SECCIONES DE NAVEGACIÓN */}
             <nav className="space-y-6 overflow-y-auto overflow-x-hidden flex-1 pr-1 sidebar-scrollbar">
                {sections.map((section) => (
                   <div key={section.title} className="space-y-1">
-                     {!collapsed && (
+                     {!isCollapsed && (
                         <h3 className="px-3 text-[11px] font-sans font-bold tracking-wider text-[#7081AA] uppercase mb-2">
                            {section.title}
                         </h3>
@@ -233,15 +295,15 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
                                  <li key={item.label}>
                                     <div
                                        className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium text-[#B9C6E4] ${
-                                          collapsed ? 'justify-center px-2' : ''
+                                          isCollapsed ? 'justify-center px-2' : ''
                                        }`}
                                        title={item.label}
                                     >
                                        <div className="flex items-center gap-3.5 min-w-0 pr-1">
                                           <Icon className="w-5 h-5 shrink-0 text-[#B9C6E4]" />
-                                          {!collapsed && <span className="truncate">{item.label}</span>}
+                                          {!isCollapsed && <span className="truncate">{item.label}</span>}
                                        </div>
-                                       {!collapsed && item.badge && (
+                                       {!isCollapsed && item.badge && (
                                           <span className="text-[11px] font-semibold italic px-2 py-0.5 rounded-full bg-[#13285C] text-[#B9C6E4] shrink-0">
                                              {item.badge}
                                           </span>
@@ -251,7 +313,7 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
                               );
                            }
 
-                           if (item.hasSubmenu && !collapsed) {
+                           if (item.hasSubmenu && !isCollapsed) {
                               return (
                                  <li key={item.label}>
                                     <button
@@ -284,6 +346,7 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
                                                 <li key={sub.label}>
                                                    <NavLink
                                                       to={subTo}
+                                                      onClick={onClose}
                                                       className={`block px-2.5 py-1.5 rounded-lg text-xs font-normal transition-colors ${
                                                          isSubActive
                                                             ? 'text-[#1F6BFF] font-semibold'
@@ -306,16 +369,17 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
                                  <NavLink
                                     to={targetTo || '#'}
                                     end={item.end}
-                                    title={collapsed ? item.label : undefined}
+                                    onClick={onClose}
+                                    title={isCollapsed ? item.label : undefined}
                                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-[13.5px] font-medium transition-colors ${
                                        isActive
                                           ? 'bg-[#13285C] text-white font-medium'
                                           : 'text-[#B9C6E4] hover:text-white hover:bg-white/5'
-                                    } ${collapsed ? 'justify-center px-2' : ''}`}
+                                    } ${isCollapsed ? 'justify-center px-2' : ''}`}
                                  >
                                     <div className="flex items-center gap-3.5 min-w-0 pr-1">
                                        <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-[#B9C6E4]'}`} />
-                                       {!collapsed && <span className="truncate">{item.label}</span>}
+                                       {!isCollapsed && <span className="truncate">{item.label}</span>}
                                     </div>
                                  </NavLink>
                               </li>
@@ -329,7 +393,7 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed }) 
 
          {/* PIE DEL SIDEBAR: "¿Te ayudamos? Escríbenos a hola@jeito.cl" */}
          <div className="pt-4 border-t border-[#13285C]">
-            {!collapsed ? (
+            {!isCollapsed ? (
                <div className="flex items-center gap-3 p-2 rounded-xl bg-[#07122B]/50 dark:bg-[#0C1C3E] dark:border dark:border-[#192F5E]">
                   <JeitoSmile className="w-7 h-7 shrink-0" mouthColor="#FFFFFF" eyeColor="#1F6BFF" />
                   <div className="min-w-0">

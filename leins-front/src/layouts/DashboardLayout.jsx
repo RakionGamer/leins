@@ -65,6 +65,7 @@ export default function DashboardLayout() {
             <Sidebar
                collapsed={sidebarCollapsed}
                setCollapsed={setSidebarCollapsed}
+               mobileOpen={sidebarOpen}
                onClose={() => setSidebarOpen(false)}
                onLogout={handleLogout}
             />
