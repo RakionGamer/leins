@@ -479,6 +479,7 @@ export default function BankAccountsPage() {
             onClose={() => setEmissoModalOpen(false)}
             entityId={entityId}
             onAccountsLinked={refreshAccounts}
+            prefetch={canCreate}
          />
       </div>
    );

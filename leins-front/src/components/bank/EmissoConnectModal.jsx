@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import Modal from '../Modal';
 import {
    listEmissoConnections,
@@ -26,20 +27,36 @@ const AVAILABLE_BANKS = [
    { id: 'banco_security', name: 'Banco Security', short: 'SEC' },
 ];
 
-export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccountsLinked }) {
-   const [loading, setLoading] = useState(false);
+export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccountsLinked, prefetch = true }) {
    const [linkingId, setLinkingId] = useState(null);
    const [creatingLink, setCreatingLink] = useState(false);
-   const [connections, setConnections] = useState([]);
    const [selectedSystem, setSelectedSystem] = useState('bch_empresas');
    const [scopeNotice, setScopeNotice] = useState(false);
-   const [entityRut, setEntityRut] = useState('');
 
    // Dropdown custom animado para seleccionar banco
    const [bankDropdownOpen, setBankDropdownOpen] = useState(false);
    const bankDropdownRef = useRef(null);
 
-   const bankConnections = (connections || []).filter((c) => {
+   const {
+      data: emissoData,
+      isLoading: isInitialLoading,
+      isFetching,
+      isError,
+      refetch: refetchConnections,
+   } = useQuery({
+      queryKey: ['emissoConnections', entityId],
+      queryFn: ({ signal }) => listEmissoConnections({ entityId, signal }),
+      enabled: Boolean(entityId && (prefetch || isOpen)),
+      staleTime: 2 * 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+   });
+
+   const connections = emissoData?.connections || [];
+   const entityRut = emissoData?.entityRut || '';
+   const loading = isInitialLoading || (isFetching && !emissoData);
+
+   const bankConnections = connections.filter((c) => {
       const sys = String(c.system || '').toLowerCase().trim();
       const name = String(c.name || '').toLowerCase().trim();
       const nonBank = ['sii', 'previred', 'tgr', 'dt', 'direccion_trabajo', 'cmf'];
@@ -48,28 +65,25 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
       return true;
    });
 
-   const fetchConnections = async () => {
+   const fetchConnections = async ({ silent = false } = {}) => {
       if (!entityId) return;
-      setLoading(true);
       setScopeNotice(false);
-      try {
-         const res = await listEmissoConnections({ entityId });
-         setConnections(res?.connections || []);
-         if (res?.entityRut) setEntityRut(res.entityRut);
-      } catch (err) {
-         toast.error(err?.message || 'Error al consultar conexiones de Emisso');
-      } finally {
-         setLoading(false);
+      const res = await refetchConnections({ throwOnError: false });
+      if (res?.error && !silent) {
+         toast.error(res.error?.message || 'Error al consultar conexiones de Emisso');
       }
    };
 
    useEffect(() => {
       if (isOpen) {
-         fetchConnections();
+         // Si la precarga en segundo plano falló, reintentar automáticamente al abrir
+         if (isError) {
+            fetchConnections({ silent: false });
+         }
       } else {
          setBankDropdownOpen(false);
       }
-   }, [isOpen, entityId]);
+   }, [isOpen, isError]);
 
    useEffect(() => {
       if (!bankDropdownOpen) return undefined;
@@ -177,12 +191,12 @@ export default function EmissoConnectModal({ isOpen, onClose, entityId, onAccoun
                   </div>
                   <button
                      type="button"
-                     onClick={fetchConnections}
-                     disabled={loading}
+                     onClick={() => fetchConnections()}
+                     disabled={isFetching}
                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-xs font-bold text-[#1F6BFF] transition-colors cursor-pointer disabled:opacity-50"
                   >
-                     <ArrowPathIcon className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                     <span>{loading ? 'Consultando...' : 'Actualizar lista'}</span>
+                     <ArrowPathIcon className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+                     <span>{isFetching ? 'Consultando...' : 'Actualizar lista'}</span>
                   </button>
                </div>
 
