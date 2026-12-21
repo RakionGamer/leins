@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'components/Toaster';
 import Modal from 'components/Modal';
 import { useEntity } from '../../context/EntityContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import { formatRutCL } from '../../utils/validators';
 import EntityCredentialsPanel from './EntityCredentialsPanel';
 import ClientUsersPanel from './ClientUsersPanel';
@@ -60,6 +61,8 @@ function useDebouncedValue(value, delay = 300) {
 export default function EntitiesPage() {
    const queryClient = useQueryClient();
    const { entityId, setEntity, currentEntity } = useEntity();
+   const { isClient, can } = usePermissions();
+   const canViewEntities = can('entities', 'view');
 
    const [search, setSearch] = useState('');
    const [page, setPage] = useState(0);
@@ -88,7 +91,8 @@ export default function EntitiesPage() {
          activeOnly,
          assignedAdminOnly: true,
          signal
-      })
+      }),
+      enabled: canViewEntities,
    });
 
    const rows = data?.rows || [];
@@ -289,6 +293,17 @@ export default function EntitiesPage() {
       }
    };
 
+   if (!canViewEntities) {
+      return (
+         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+            <h1 className="text-lg font-semibold">Sección administrada por tu administrador</h1>
+            <p className="mt-1 text-sm">
+               No tienes permisos para ver el listado de entidades. Contacta a tu administrador si necesitas acceso.
+            </p>
+         </div>
+      );
+   }
+
    return (
       <div className="space-y-6">
          {/* ======================================================== */}
@@ -309,16 +324,18 @@ export default function EntitiesPage() {
                </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-               <button
-                  type="button"
-                  onClick={openCreateModal}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-bold transition shadow-xs cursor-pointer"
-               >
-                  <PlusIcon className="w-4 h-4 stroke-[2.5]" />
-                  <span>Nueva entidad</span>
-               </button>
-            </div>
+            {!isClient && (
+               <div className="flex flex-wrap items-center gap-3">
+                  <button
+                     type="button"
+                     onClick={openCreateModal}
+                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F6BFF] hover:bg-[#1657D7] text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  >
+                     <PlusIcon className="w-4 h-4 stroke-[2.5]" />
+                     <span>Nueva entidad</span>
+                  </button>
+               </div>
+            )}
          </div>
 
          {/* ======================================================== */}
@@ -682,8 +699,8 @@ export default function EntitiesPage() {
                         rows.map((row) => {
                            const isSelected = Number(row.id) === selectedEntityId;
                            const isActive = isEntityActive(row);
-                           const canDelete = row.permissions?.can_delete ?? true;
-                           const canUpdate = row.permissions?.can_update ?? true;
+                           const canDelete = !isClient && (row.permissions?.can_delete ?? true);
+                           const canUpdate = !isClient && (row.permissions?.can_update ?? true);
                            return (
                               <tr
                                  key={row.id}

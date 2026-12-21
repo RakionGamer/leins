@@ -97,8 +97,10 @@ export default function Sidebar({ onLogout, onClose, collapsed, setCollapsed, mo
    const sections = useMemo(() => {
       const generalItems = [
          { label: 'Panel de control', to: '/dashboard', icon: InicioIcon, end: true },
-         ...(isClient ? [] : [
+         ...(can('entities', 'view') ? [
             { label: 'Entidades', to: '/entities', icon: EntidadesIcon },
+         ] : []),
+         ...(isClient ? [] : [
             { label: 'Super administradores', to: '/super-admin', icon: AdministradoresIcon },
          ]),
       ];
