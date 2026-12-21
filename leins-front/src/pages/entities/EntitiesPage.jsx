@@ -701,6 +701,8 @@ export default function EntitiesPage() {
                            const isActive = isEntityActive(row);
                            const canDelete = !isClient && (row.permissions?.can_delete ?? true);
                            const canUpdate = !isClient && (row.permissions?.can_update ?? true);
+                           const canCredentials = (row.permissions?.can_update ?? true) && (!isClient || canViewEntities);
+                           const canManageClients = !isClient;
                            return (
                               <tr
                                  key={row.id}
@@ -757,6 +759,8 @@ export default function EntitiesPage() {
                                           isActive={isActive}
                                           canUpdate={canUpdate}
                                           canDelete={canDelete}
+                                          canCredentials={canCredentials}
+                                          canManageClients={canManageClients}
                                           isChangingState={Number(changingStateId) === Number(row.id)}
                                           isDeleting={Number(deletingId) === Number(row.id)}
                                           onSelect={selectEntity}

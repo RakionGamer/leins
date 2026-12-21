@@ -19,6 +19,8 @@ export default function EntityRowActionsMenu({
    isActive,
    canUpdate,
    canDelete,
+   canCredentials = canUpdate,
+   canManageClients = canUpdate,
    isChangingState,
    isDeleting,
    onSelect,
@@ -178,7 +180,7 @@ export default function EntityRowActionsMenu({
                      </button>
                   )}
 
-                  {canUpdate && (
+                  {canCredentials && (
                      <button
                         type="button"
                         role="menuitem"
@@ -190,15 +192,17 @@ export default function EntityRowActionsMenu({
                      </button>
                   )}
 
-                  <button
-                     type="button"
-                     role="menuitem"
-                     onClick={() => runAction(() => onOpenClients(row))}
-                     className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#0A1A3F] hover:bg-[#F3E8FF] hover:text-[#7C3AED] transition cursor-pointer"
-                  >
-                     <UsersIcon className="h-4 w-4 text-purple-600 shrink-0" />
-                     <span>Clientes</span>
-                  </button>
+                  {canManageClients && (
+                     <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => runAction(() => onOpenClients(row))}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[#0A1A3F] hover:bg-[#F3E8FF] hover:text-[#7C3AED] transition cursor-pointer"
+                     >
+                        <UsersIcon className="h-4 w-4 text-purple-600 shrink-0" />
+                        <span>Clientes</span>
+                     </button>
+                  )}
 
                   {(canUpdate || canDelete) && (
                      <div className="my-1.5 border-t border-[#F0F4FD]" role="separator" />
