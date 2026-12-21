@@ -719,6 +719,7 @@ export default function SalesBoletas() {
                      documentTypeOptions={[
                         { value: 33, label: '33 - Factura Afecta' },
                         { value: 34, label: '34 - Factura Exenta' },
+                        { value: 48, label: '48 - Comprobante de Pago Electrónico' },
                         { value: 61, label: '61 - Nota de Crédito' },
                      ]}
                      className="rounded-full border border-[#E2EAFD] bg-white hover:bg-[#EEF3FF] text-[#0A1A3F] font-bold text-xs px-4 py-2 transition-colors flex items-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer"
