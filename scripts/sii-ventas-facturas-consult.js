@@ -680,10 +680,22 @@ const run = async ({ entityId = null, year: inYear = null, month: inMonth = null
                console.log(`Periodo ${year}-${mm}`);
 
                try {
+                  const hasForm = await page.$('form[name="formContribuyente"]');
+                  if (!hasForm) {
+                     const returned = await returnToVentasSummary(page, salesDocuments).catch(() => false);
+                     const hasFormAfterBack = returned ? await page.$('form[name="formContribuyente"]') : null;
+                     if (!hasFormAfterBack) {
+                        await navigatePages(page, [SII_URLS.comprasventas], {
+                           lastSelector: 'form[name="formContribuyente"]',
+                           timeout: 60000,
+                        });
+                     }
+                  }
+
                   await fillComprasVentasForm(page, {
                      rut: `${creds.rut_sin_dv}-${creds.dv}`,
                      mes: mm,
-                     anho: year,
+                     anho: String(year),
                      timeout: 60000,
                   });
 
@@ -729,13 +741,13 @@ const run = async ({ entityId = null, year: inYear = null, month: inMonth = null
                         totals: stats.totals,
                      });
 
-                     if (index < salesDocuments.length - 1) {
+                     if (index < salesDocuments.length - 1 || fullYear) {
                         const backToSummary = await returnToVentasSummary(page, salesDocuments);
-                        if (!backToSummary) {
+                        if (!backToSummary && index < salesDocuments.length - 1) {
                            await fillComprasVentasForm(page, {
                               rut: `${creds.rut_sin_dv}-${creds.dv}`,
                               mes: mm,
-                              anho: year,
+                              anho: String(year),
                               timeout: 60000,
                            });
                            const reopened = await clickVentasTab(page, salesDocuments);
