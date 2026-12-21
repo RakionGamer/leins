@@ -3085,7 +3085,7 @@ class AccountingService {
          const op = d.operationType || d.operation_type;
          if (op) return String(op).toUpperCase();
          // Lógica de retrocompatibilidad
-         if ([39, 41, 1001].includes(d.doc_type_code)) return "INCOME";
+         if ([39, 41, 48, 1001].includes(Number(d.doc_type_code))) return "INCOME";
          if (d.doc_type_code === 1002) return "EXPENSE";
          if ([33, 34, 61].includes(d.doc_type_code)) {
             if (d.received_date || d.purchase_type) return "EXPENSE";
@@ -3114,8 +3114,8 @@ class AccountingService {
          let net = Number(doc.amount_net || 0);
          const exempt = Number(doc.amount_exempt || 0);
 
-         // Si es Afecta (Factura 33 o Boleta 39) y el SII no desglosó el IVA en la base
-         if ([33, 39].includes(doc.doc_type_code) && vat === 0 && total > 0) {
+         // Si es Afecta (Factura 33, Boleta 39 o Comprobante de Pago 48) y el SII no desglosó el IVA en la base
+         if ([33, 39, 48].includes(Number(doc.doc_type_code)) && vat === 0 && total > 0) {
             const brutoAfecto = total - exempt;
             if (brutoAfecto > 0) {
                net = Math.round(brutoAfecto / 1.19);
@@ -3255,10 +3255,13 @@ class AccountingService {
             const concept = `${conceptPrefix} Folio ${doc.folio || "-"} - ${name || rut || "Cliente"}`;
             const items = [];
 
-            const isBoleta = [39, 41].includes(Number(doc.doc_type_code));
+            const docTypeNum = Number(doc.doc_type_code);
+            const isBoleta = [39, 41, 48].includes(docTypeNum);
             const ctaCliente = isBoleta ? clientesBoletas : clientes;
 
-            const docTypeName = isBoleta ? 'Boleta' : 'Factura';
+            const docTypeName = docTypeNum === 48
+               ? 'Comprobante de Pago'
+               : (isBoleta ? 'Boleta' : 'Factura');
             const rule = ruleMap.get(rut);
             const docAccountId = doc.accounting_account_id;
             const saleAccountId = docAccountId || (rule ? rule.account_id : ventas.id);
@@ -3407,7 +3410,7 @@ class AccountingService {
                   }
                }
             } else if (opType === 'INCOME') {
-               const isBoleta = [39, 41, '39', '41'].includes(doc.doc_type_code);
+               const isBoleta = [39, 41, 48, '39', '41', '48'].includes(doc.doc_type_code);
                const clientesBoletas = accountByCode.get("11.05.20") || allAccounts.find((a) => a.name.toLowerCase().includes("clientes boletas")) || clientes;
                const currentClientesAcc = isBoleta ? clientesBoletas : clientes;
                if (currentClientesAcc) {
@@ -3704,7 +3707,7 @@ class AccountingService {
          if (['EXPENSE', 'COMPRA', 'COMPRAS'].includes(op)) return 'EXPENSE';
          if (['INCOME', 'VENTA', 'VENTAS'].includes(op)) return 'INCOME';
          if (Number(d.doc_type_code) === 1002) return 'EXPENSE';
-         if ([39, 41, 1001].includes(Number(d.doc_type_code))) return 'INCOME';
+         if ([39, 41, 48, 1001].includes(Number(d.doc_type_code))) return 'INCOME';
          if ([33, 34, 61].includes(Number(d.doc_type_code))) {
             if (d.received_date || d.purchase_type) return 'EXPENSE';
             return 'INCOME';
@@ -3765,7 +3768,7 @@ class AccountingService {
          let net = Number(d.amount_net || 0);
          const exempt = Number(d.amount_exempt || 0);
 
-         if ([33, 39].includes(d.doc_type_code) && vat === 0 && total > 0) {
+         if ([33, 39, 48].includes(Number(d.doc_type_code)) && vat === 0 && total > 0) {
             const afecto = total - exempt;
             if (afecto > 0) net = Math.round(afecto / 1.19);
          }
@@ -4024,7 +4027,7 @@ class AccountingService {
          if (['EXPENSE', 'COMPRA', 'COMPRAS'].includes(op)) return 'EXPENSE';
          if (['INCOME', 'VENTA', 'VENTAS'].includes(op)) return 'INCOME';
          if (Number(d.doc_type_code) === 1002) return 'EXPENSE';
-         if ([39, 41, 1001].includes(Number(d.doc_type_code))) return 'INCOME';
+         if ([39, 41, 48, 1001].includes(Number(d.doc_type_code))) return 'INCOME';
          if ([33, 34, 61].includes(Number(d.doc_type_code))) {
             if (d.received_date || d.purchase_type) return 'EXPENSE';
             return 'INCOME';
@@ -4038,6 +4041,7 @@ class AccountingService {
             case 34: return 'FE';
             case 39: return 'B';
             case 41: return 'BE';
+            case 48: return 'CP';
             case 61: return 'NC';
             case 1002: return 'BH';
             default: return 'DOC';
@@ -4050,6 +4054,7 @@ class AccountingService {
             case 34: return 'Factura No Afecta o Exenta';
             case 39: return 'Boleta Electrónica';
             case 41: return 'Boleta Exenta';
+            case 48: return 'Comprobante de Pago Electrónico';
             case 61: return 'Nota de Crédito';
             case 1002: return 'Boleta de Honorarios';
             default: return `Doc ${code}`;
@@ -4096,7 +4101,7 @@ class AccountingService {
          let net = Number(d.amount_net || 0);
          const exempt = Number(d.amount_exempt || 0);
 
-         if ([33, 39].includes(d.doc_type_code) && vat === 0 && total > 0) {
+         if ([33, 39, 48].includes(Number(d.doc_type_code)) && vat === 0 && total > 0) {
             const afecto = total - exempt;
             if (afecto > 0) net = Math.round(afecto / 1.19);
          }
@@ -4392,8 +4397,8 @@ class AccountingService {
 
          if (tx.type === 'income') {
             // Abono en banco conciliado con documento de venta
-            const targetAccCode = docAcc ? docAcc.code : ((docTypeCode === 39 || docTypeCode === 41) ? '11.05.20' : '11.05.10');
-            const targetAccName = docAcc ? docAcc.name : ((docTypeCode === 39 || docTypeCode === 41) ? 'Clientes boletas' : 'Clientes');
+            const targetAccCode = docAcc ? docAcc.code : ([39, 41, 48].includes(docTypeCode) ? '11.05.20' : '11.05.10');
+            const targetAccName = docAcc ? docAcc.name : ([39, 41, 48].includes(docTypeCode) ? 'Clientes boletas' : 'Clientes');
             conceptData.cobros_clientes.monthly[mKey] = (conceptData.cobros_clientes.monthly[mKey] || 0) + amount;
             conceptData.cobros_clientes.total += amount;
             addConceptAccountAmount('cobros_clientes', targetAccCode, targetAccName, mKey, amount);
@@ -4661,9 +4666,9 @@ class AccountingService {
 
          if (conceptKey === 'cobros_clientes' || accountCode === '11.05.10' || accountCode === '11.05.20') {
             if (accountCode === '11.05.20') {
-               match = tx.type === 'income' && [39, 41].includes(docTypeCode);
+               match = tx.type === 'income' && [39, 41, 48].includes(docTypeCode);
             } else if (accountCode === '11.05.10') {
-               match = tx.type === 'income' && (docTypeCode !== 39 && docTypeCode !== 41);
+               match = tx.type === 'income' && ![39, 41, 48].includes(docTypeCode);
             } else {
                match = tx.type === 'income';
             }

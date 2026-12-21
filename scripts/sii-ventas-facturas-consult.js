@@ -48,6 +48,12 @@ const SALES_DOCUMENTS = {
          "factura exenta electronica (34)",
       ],
    },
+   48: {
+      code: 48,
+      displayName: "Comprobante de Pago Electronico (48)",
+      nameHint: "ComprobantePagoElectronico",
+      summaryTexts: ["comprobante de pago electronico (48)"],
+   },
    61: {
       code: 61,
       displayName: "Nota de Credito Electronica (61)",
@@ -55,7 +61,7 @@ const SALES_DOCUMENTS = {
       summaryTexts: ["nota de credito electronica (61)"],
    },
 };
-const DEFAULT_TYPES = [33, 34, 61];
+const DEFAULT_TYPES = [33, 34, 48, 61];
 
 function normalizeTypesInput(value) {
    if (Array.isArray(value)) {

@@ -119,7 +119,7 @@ class SiiDocumentsService {
                   { operationType: 'VENTAS' },
                   { operationType: 'venta' },
                   { operationType: 'ventas' },
-                  { operationType: null, doc_type_code: [39, 41, 1001] },
+                  { operationType: null, doc_type_code: [39, 41, 48, 1001] },
                   {
                      operationType: null,
                      doc_type_code: [33, 34, 61],
@@ -617,14 +617,14 @@ class SiiDocumentsService {
          ) AS remaining_amount
       FROM entity_sii_documents d
       WHERE d.entity_id = :entityId
-        AND d.doc_type_code IN (33, 34, 39, 41, 1001)
+        AND d.doc_type_code IN (33, 34, 39, 41, 48, 1001)
         AND d.issue_date >= :from
         AND d.issue_date < DATE_ADD(:to, INTERVAL 1 DAY)
         AND (
            d.operation_type = 'INCOME'
            OR (
               d.operation_type IS NULL
-              AND d.doc_type_code IN (39, 41, 1001)
+              AND d.doc_type_code IN (39, 41, 48, 1001)
            )
            OR (
               d.operation_type IS NULL

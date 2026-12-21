@@ -44,6 +44,15 @@ export const SII_DOCUMENT_TYPES = {
       family: 'FACTURA',
       color: '#0ea5e9'
    },
+   48: {
+      code: 48,
+      slug: 'comprobante-pago-electronico',
+      abbr: 'CPE',
+      name: 'Comprobante de Pago Electrónico',
+      label: '48 - Comprobante de Pago Electrónico',
+      family: 'BOLETA',
+      color: '#06b6d4'
+   },
    52: {
       code: 52,
       slug: 'guia-despacho-electronica',
@@ -137,6 +146,7 @@ export const SII_DOCUMENT_FILTERS = {
       { value: '34', label: SII_DOCUMENT_TYPES[34].label },
       { value: '41', label: SII_DOCUMENT_TYPES[41].label },
       { value: '39', label: SII_DOCUMENT_TYPES[39].label },
+      { value: '48', label: SII_DOCUMENT_TYPES[48].label },
       { value: '61', label: SII_DOCUMENT_TYPES[61].label },
       { value: 'null', label: 'Sin Tipo' }
    ],

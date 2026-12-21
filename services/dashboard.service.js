@@ -219,6 +219,7 @@ const DOC_TYPE_LABELS = {
    34: 'Factura exenta electrónica',
    39: 'Boleta electrónica',
    41: 'Boleta exenta electrónica',
+   48: 'Comprobante de pago electrónico',
    56: 'Nota de débito electrónica',
    61: 'Nota de crédito electrónica',
 };
@@ -295,14 +296,14 @@ function documentBucketCase(alias = '') {
    return `
       CASE
          WHEN ${prefix}operation_type = 'INCOME'
-            OR (${prefix}operation_type IS NULL AND ${prefix}doc_type_code IN (39, 41))
+            OR (${prefix}operation_type IS NULL AND ${prefix}doc_type_code IN (39, 41, 48))
          THEN 'INCOME'
          WHEN ${prefix}operation_type = 'EXPENSE'
             OR (
                ${prefix}operation_type IS NULL
                AND (
                   ${prefix}doc_type_code IS NULL
-                  OR ${prefix}doc_type_code NOT IN (39, 41)
+                  OR ${prefix}doc_type_code NOT IN (39, 41, 48)
                )
             )
          THEN 'EXPENSE'

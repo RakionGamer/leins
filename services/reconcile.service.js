@@ -24,7 +24,7 @@ class ReconcileService {
       if (type === "income") {
          return `AND (
             ${op} IN ('INCOME', 'VENTA', 'VENTAS', 'income', 'venta', 'ventas')
-            OR (${op} IS NULL AND ${code} IN (39,41,1001))
+            OR (${op} IS NULL AND ${code} IN (39,41,48,1001))
             OR (${op} IS NULL AND ${code} IN (33,34) AND ${received} IS NULL AND ${purchaseType} IS NULL)
          )
          AND (${code} IS NULL OR ${code} NOT IN (56,61))`;
@@ -49,7 +49,7 @@ class ReconcileService {
 
       const isIncomeDoc = `(
          ${op} IN ('INCOME', 'VENTA', 'VENTAS', 'income', 'venta', 'ventas')
-         OR (${op} IS NULL AND ${code} IN (39,41,1001))
+         OR (${op} IS NULL AND ${code} IN (39,41,48,1001))
          OR (${op} IS NULL AND ${code} IN (33,34) AND ${received} IS NULL AND ${purchaseType} IS NULL)
       )`;
 
