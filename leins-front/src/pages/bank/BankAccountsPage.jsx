@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEntityRequired } from '../../hooks/useEntityRequired';
-import { useAuth } from '../../context/AuthContext';
+import { usePermissions } from '../../hooks/usePermissions';
 import EntityRequiredNotice from 'components/EntityRequiredNotice';
 import EmissoConnectModal from '../../components/bank/EmissoConnectModal';
 import {
@@ -38,11 +38,17 @@ function normalizeCurrency(input) {
 
 export default function BankAccountsPage() {
    const queryClient = useQueryClient();
-   const { isClient } = useAuth();
+   const { can } = usePermissions();
    const { entityId, ready, permissions } = useEntityRequired();
-   const canDelete = permissions?.can_delete ?? true;
-   const canCreate = permissions?.can_create ?? true;
-   const canUpdate = permissions?.can_update ?? true;
+   const canViewAccounts = can('bank_accounts', 'view');
+   const canManageAccounts = can('bank_accounts', 'manage');
+   const canConnectBank = can('bank_accounts', 'connect_bank');
+
+   const canDelete = (permissions?.can_delete ?? true) && canManageAccounts;
+   const canCreate = (permissions?.can_create ?? true) && canManageAccounts;
+   const canUpdate = (permissions?.can_update ?? true) && canManageAccounts;
+   const canConnect = (permissions?.can_create ?? true) && canConnectBank;
+   const canReveal = (permissions?.can_update ?? true) && canViewAccounts;
    const [form, setForm] = useState(DEFAULT_FORM);
    const [editingId, setEditingId] = useState(null);
    const [saving, setSaving] = useState(false);
@@ -58,7 +64,7 @@ export default function BankAccountsPage() {
    } = useQuery({
       queryKey: ['bankAccounts', entityId],
       queryFn: ({ signal }) => listBankAccounts({ entityId, signal }),
-      enabled: !!entityId
+      enabled: Boolean(entityId && canViewAccounts)
    });
 
    const rows = data?.rows || [];
@@ -199,12 +205,12 @@ export default function BankAccountsPage() {
       return <EntityRequiredNotice />;
    }
 
-   if (isClient) {
+   if (!canViewAccounts && !canManageAccounts && !canConnectBank) {
       return (
          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
             <h1 className="text-lg font-semibold">Seccion administrada por tu administrador</h1>
             <p className="mt-1 text-sm">
-               La gestion de cuentas bancarias no esta disponible para cuentas de cliente. Si necesitas agregar o modificar una cuenta, contacta a tu administrador.
+               No tienes permisos para acceder a la gestion de cuentas bancarias. Si necesitas agregar o modificar una cuenta, contacta a tu administrador.
             </p>
          </div>
       );
@@ -239,7 +245,7 @@ export default function BankAccountsPage() {
                      <span className="font-black font-nunito text-[#0A1A3F]">{total}</span>
                      {isFetching && <span className="text-[11px] text-[#1F6BFF] font-semibold">(actualizando)</span>}
                   </div>
-                  {canCreate && (
+                  {canConnect && (
                      <button
                         type="button"
                         onClick={() => setEmissoModalOpen(true)}
@@ -434,7 +440,7 @@ export default function BankAccountsPage() {
                                  <td className="py-3.5 px-3 text-center text-xs font-mono text-[#55607A]">{row.id}</td>
                                  <td className="py-3.5 px-3">
                                     <div className="flex justify-end gap-1.5">
-                                       {canUpdate && (
+                                       {canReveal && (
                                           <button
                                              type="button"
                                              onClick={() => onReveal(row)}
@@ -479,7 +485,7 @@ export default function BankAccountsPage() {
             onClose={() => setEmissoModalOpen(false)}
             entityId={entityId}
             onAccountsLinked={refreshAccounts}
-            prefetch={canCreate}
+            prefetch={canConnect}
          />
       </div>
    );
