@@ -119,3 +119,14 @@ export async function retryAllFailedBoletas(entityId) {
    await ensureOk(res, 'No se pudieron reintentar las boletas fallidas');
    return (await parseJsonSafe(res)) || {};
 }
+
+/**
+ * TEMP_RESET_BOLETAS: Eliminar todos los registros de boletas de una entidad (solo super admin)
+ */
+export async function resetAllBoletas(entityId) {
+   const res = await fetchWithAuth(`/boletas/reset-all?entityId=${entityId}`, {
+      method: 'DELETE',
+   });
+   await ensureOk(res, 'No se pudieron eliminar los registros de boletas');
+   return (await parseJsonSafe(res)) || {};
+}

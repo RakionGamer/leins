@@ -4,7 +4,7 @@
 const express = require('express');
 const multer = require('multer');
 const controller = require('../controllers/boleta-queue.controller');
-const { jwtValidate } = require('../middlewares/auth.handler');
+const { jwtValidate, isSuperAdmin } = require('../middlewares/auth.handler');
 const { requireEntityAccess } = require('../middlewares/entity-access.handler');
 const { requireEntityPermission } = require('../middlewares/permission.handler');
 
@@ -36,6 +36,8 @@ router.get('/', jwtValidate, ensureEntityAccess, controller.listRequests);
 router.get('/active-map', jwtValidate, ensureEntityAccess, controller.getActiveMap);
 router.post('/retry-all', jwtValidate, ensureEntityAccess, requireEntityPermission('bank_movements', 'boletear'), controller.retryAllFailed);
 router.post('/:id/retry', jwtValidate, ensureEntityAccess, requireEntityPermission('bank_movements', 'boletear'), controller.retryRequest);
+// TEMP_RESET_BOLETAS: boton temporal solo para super administradores
+router.delete('/reset-all', jwtValidate, isSuperAdmin, ensureEntityAccess, controller.resetAllForEntity);
 router.delete('/:id', jwtValidate, ensureEntityAccess, requireEntityPermission('bank_movements', 'boletear'), controller.cancelRequest);
 router.get('/:id/download', jwtValidate, ensureEntityAccess, controller.downloadPdf);
 

@@ -198,6 +198,17 @@ const retryAllFailed = async (req, res, next) => {
    }
 };
 
+// TEMP_RESET_BOLETAS: eliminar solicitudes de boleta de una entidad (solo super admin)
+const resetAllForEntity = async (req, res, next) => {
+   try {
+      const entityId = req.body?.entityId || req.query?.entityId || req.entityId;
+      const result = await service.resetAllForEntity({ entityId });
+      return res.status(200).json(result);
+   } catch (error) {
+      return next(error);
+   }
+};
+
 module.exports = {
    getNextJob,
    consultPendingJobs,
@@ -211,4 +222,5 @@ module.exports = {
    downloadPdf,
    retryRequest,
    retryAllFailed,
+   resetAllForEntity,
 };

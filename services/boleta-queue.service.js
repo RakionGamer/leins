@@ -554,6 +554,72 @@ class BoletaQueueService {
       };
    }
 
+   /**
+    * TEMP_RESET_BOLETAS: Borrar solicitudes de boletas de una entidad (y documentos BOLETA_WORKER asociados)
+    * para liberar los movimientos bancarios y poder volver a boletearlos. Solo Super Admin.
+    */
+   async resetAllForEntity({ entityId }) {
+      const parsedEntityId = Number(entityId);
+      if (!Number.isInteger(parsedEntityId) || parsedEntityId <= 0) {
+         throw Boom.badRequest('entityId inválido');
+      }
+
+      return sequelize.transaction(async (t) => {
+         const requests = await models.EntityBoletaRequest.findAll({
+            where: { entity_id: parsedEntityId },
+            attributes: ['id', 'sii_document_id'],
+            transaction: t,
+         });
+
+         const siiDocIds = Array.from(
+            new Set(requests.map((r) => Number(r.sii_document_id)).filter((id) => Number.isInteger(id) && id > 0))
+         );
+
+         const deletedRequests = await models.EntityBoletaRequest.destroy({
+            where: { entity_id: parsedEntityId },
+            transaction: t,
+         });
+
+         let deletedSiiDocuments = 0;
+         if (siiDocIds.length) {
+            const workerDocs = await models.EntitySiiDocument.findAll({
+               where: {
+                  id: { [Op.in]: siiDocIds },
+                  entity_id: parsedEntityId,
+                  source: 'BOLETA_WORKER',
+               },
+               attributes: ['id'],
+               transaction: t,
+            });
+
+            const workerDocIds = workerDocs.map((d) => d.id);
+            if (workerDocIds.length) {
+               if (models.BankTransactionDocument) {
+                  await models.BankTransactionDocument.destroy({
+                     where: { entity_sii_document_id: { [Op.in]: workerDocIds } },
+                     transaction: t,
+                  });
+               }
+               deletedSiiDocuments = await models.EntitySiiDocument.destroy({
+                  where: {
+                     id: { [Op.in]: workerDocIds },
+                     entity_id: parsedEntityId,
+                     source: 'BOLETA_WORKER',
+                  },
+                  transaction: t,
+               });
+            }
+         }
+
+         return {
+            ok: true,
+            deletedRequests,
+            deletedSiiDocuments,
+            message: `Se eliminaron ${deletedRequests} registro(s) de boletas (${deletedSiiDocuments} documento(s) del worker). Los movimientos bancarios ya están habilitados para volver a boletear.`,
+         };
+      });
+   }
+
 }
 
 module.exports = BoletaQueueService;

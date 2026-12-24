@@ -1,7 +1,9 @@
 // leins-front/src/components/income/BoletaQueuePanel.jsx
 import React, { useState, useEffect, useCallback } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import env from '../../env';
-import { listBoletaRequests, cancelBoletaRequest, retryBoletaRequest, retryAllFailedBoletas } from '../../services/boletaQueueApi';
+import { useAuth } from '../../context/AuthContext';
+import { listBoletaRequests, cancelBoletaRequest, retryBoletaRequest, retryAllFailedBoletas, resetAllBoletas } from '../../services/boletaQueueApi';
 import { toast } from 'components/Toaster';
 import PdfViewerModal from '../PdfViewerModal';
 import {
@@ -13,6 +15,7 @@ import {
    XCircleIcon,
    ArrowDownTrayIcon,
    EyeIcon,
+   TrashIcon,
 } from '@heroicons/react/24/outline';
 
 const fmtCLP = (val) =>
@@ -51,12 +54,17 @@ const formatBoletaDate = (val) => {
 };
 
 export default function BoletaQueuePanel({ entityId }) {
+   const queryClient = useQueryClient();
+   const { role, isClient } = useAuth();
+   const isSuperAdmin = role === 'super_admin' && !isClient;
+
    const [requests, setRequests] = useState([]);
    const [loading, setLoading] = useState(true);
    const [statusFilter, setStatusFilter] = useState('all');
    const [cancellingId, setCancellingId] = useState(null);
    const [retryingId, setRetryingId] = useState(null);
    const [retryingAll, setRetryingAll] = useState(false);
+   const [resettingAll, setResettingAll] = useState(false);
    const [viewingBoleta, setViewingBoleta] = useState(null);
 
    const loadData = useCallback(async () => {
@@ -119,6 +127,27 @@ export default function BoletaQueuePanel({ entityId }) {
          toast.error(err.message || 'Error al reintentar solicitudes');
       } finally {
          setRetryingAll(false);
+      }
+   };
+
+   // TEMP_RESET_BOLETAS: solo super administradores
+   const handleResetAll = async () => {
+      const ok = window.confirm(
+         '¿Seguro que deseas eliminar TODOS los registros de la cola de boletas de esta entidad?\n\nEsto liberará los movimientos bancarios para que vuelvan a aparecer disponibles para boletear.'
+      );
+      if (!ok) return;
+
+      setResettingAll(true);
+      try {
+         const res = await resetAllBoletas(entityId);
+         toast.success(res.message || 'Registros de boletas eliminados');
+         await queryClient.invalidateQueries({ queryKey: ['activeBoletaMap'] });
+         await queryClient.invalidateQueries({ queryKey: ['bankTransactions'] });
+         await loadData();
+      } catch (err) {
+         toast.error(err.message || 'Error al limpiar los registros de boletas');
+      } finally {
+         setResettingAll(false);
       }
    };
 
@@ -216,6 +245,18 @@ export default function BoletaQueuePanel({ entityId }) {
             </div>
 
             <div className="flex items-center gap-2">
+               {isSuperAdmin && requests.length > 0 && (
+                  <button
+                     type="button"
+                     onClick={handleResetAll}
+                     disabled={resettingAll}
+                     className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-red-500/10 text-red-600 border border-red-500/30 hover:bg-red-500/20 transition cursor-pointer active:scale-95 disabled:opacity-50"
+                     title="Eliminar registros de boletas y liberar movimientos bancarios (Solo Super Admin)"
+                  >
+                     <TrashIcon className="w-3.5 h-3.5" />
+                     <span>{resettingAll ? 'Limpiando...' : 'Reiniciar boletas'}</span>
+                  </button>
+               )}
                {counts.error > 0 && (
                   <button
                      type="button"
