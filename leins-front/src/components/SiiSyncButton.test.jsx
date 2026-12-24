@@ -86,6 +86,7 @@ describe('SiiSyncButton auto-refresh polling', () => {
       render(<SiiSyncButton type="boletas" onSyncSuccess={onSyncSuccess} />);
 
       fireEvent.click(screen.getByRole('button', { name: /Sincronizar boletas/i }));
+      expect(screen.getByText(/1 sincronización diaria por RUT y período/i)).toBeInTheDocument();
       await act(async () => {
          fireEvent.click(screen.getByRole('button', { name: /^Iniciar$/i }));
       });

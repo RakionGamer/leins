@@ -30,6 +30,7 @@ const SII_SYNC_CONFIG = {
 export default function SiiSyncButton({ type, onSyncSuccess, label, documentTypeOptions = [], directions = null, className = '' }) {
    const { entityId } = useEntity();
    const config = SII_SYNC_CONFIG[type] || { title: 'Documentos SII', buttonLabel: 'Sincronizar SII' };
+   const isBoletas = type === 'boletas';
    const normalizedDocumentTypeOptions = Array.isArray(documentTypeOptions)
       ? documentTypeOptions
          .map((option) => ({ value: String(option.value), label: option.label }))
@@ -214,7 +215,7 @@ export default function SiiSyncButton({ type, onSyncSuccess, label, documentType
 
          {isOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-               <div className="bg-bg-content rounded-2xl shadow-xl w-full max-w-sm p-6 border border-border-subtle">
+               <div className={`bg-bg-content rounded-2xl shadow-xl w-full ${isBoletas ? 'max-w-md' : 'max-w-sm'} p-6 border border-border-subtle`}>
                   <h3 className="text-lg font-bold text-heading mb-4">Sincronizar {config.title}</h3>
 
                   <p className="text-sm text-text-soft mb-4">
@@ -265,6 +266,18 @@ export default function SiiSyncButton({ type, onSyncSuccess, label, documentType
                               </label>
                            ))}
                         </div>
+                     </div>
+                  )}
+
+                  {isBoletas && (
+                     <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-800 dark:text-amber-200 space-y-1.5">
+                        <div className="font-bold flex items-center gap-1.5">
+                           <span aria-hidden="true">⚠️</span>
+                           <span>Aviso importante del SII</span>
+                        </div>
+                        <p className="leading-relaxed">
+                           El SII permite solo <strong>1 sincronización diaria por RUT y período</strong> para el detalle de boletas electrónicas (códigos 39 y 41). Si emites boletas por fuera más tarde hoy, el SII no permitirá sincronizarlas nuevamente hasta mañana.
+                        </p>
                      </div>
                   )}
 
