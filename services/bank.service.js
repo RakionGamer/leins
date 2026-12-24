@@ -2816,22 +2816,34 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
       if (sysLower === 'mercadopago') {
          let currency = 'CLP';
          let balance = 0;
+         let detectedFromMovements = false;
          try {
             const now = new Date();
             const currentPeriod = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
             const mpRes = await emisso.getMovements('mercadopago', connectionId, currentPeriod);
-            currency = String(
-               mpRes?.saldos?.disponibleAlCorte?.moneda
+            const rawCurrency = mpRes?.saldos?.disponibleAlCorte?.moneda
                || mpRes?.movimientos?.[0]?.monedaLiquidacion
-               || mpRes?.movimientos?.[0]?.moneda
-               || 'CLP'
-            ).toUpperCase();
+               || mpRes?.movimientos?.[0]?.moneda;
+            if (rawCurrency) {
+               currency = String(rawCurrency).toUpperCase();
+               detectedFromMovements = true;
+            }
             if (mpRes?.saldos?.disponibleAlCorte?.importe != null) {
                const parsed = Number(mpRes.saldos.disponibleAlCorte.importe);
                if (Number.isFinite(parsed)) balance = parsed;
             }
          } catch (mpErr) {
             logWarn('EMISSO_MP_DISCOVER_WARN', { message: mpErr.message, connectionId });
+         }
+         if (!detectedFromMovements) {
+            try {
+               const mpPagos = await emisso.getMercadoPagoPayments(connectionId, { estado: 'approved', limite: 1 });
+               const firstPago = mpPagos?.pagos?.[0] || mpPagos?.items?.[0] || (Array.isArray(mpPagos) ? mpPagos[0] : null);
+               const pagoCurrency = firstPago?.moneda || firstPago?.currency || firstPago?.monto?.moneda || firstPago?.netoRecibido?.moneda;
+               if (pagoCurrency) currency = String(pagoCurrency).toUpperCase();
+            } catch (mpPayErr) {
+               logWarn('EMISSO_MP_DISCOVER_PAYMENTS_WARN', { message: mpPayErr.message, connectionId });
+            }
          }
          const accNum = String(connectionId).trim().slice(0, 64);
          accountsMap.set(accNum, {
@@ -2922,6 +2934,64 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
       };
    }
 
+   static #periodRangeToDates(periods = []) {
+      const valid = periods
+         .map((p) => /^(\d{4})-(\d{2})$/.exec(String(p || '').trim()))
+         .filter(Boolean)
+         .map((m) => ({ year: Number(m[1]), month: Number(m[2]), key: `${m[1]}-${m[2]}` }))
+         .filter((p) => p.month >= 1 && p.month <= 12)
+         .sort((a, b) => a.key.localeCompare(b.key));
+
+      if (!valid.length) return { desde: null, hasta: null };
+
+      const first = valid[0];
+      const last = valid[valid.length - 1];
+      const lastDay = new Date(Date.UTC(last.year, last.month, 0)).getUTCDate();
+
+      return {
+         desde: `${first.year}-${String(first.month).padStart(2, '0')}-01`,
+         hasta: `${last.year}-${String(last.month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`,
+      };
+   }
+
+   static #extractEmissoNumericAmount(raw) {
+      if (raw == null || raw === '') return null;
+      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
+      if (typeof raw === 'object') {
+         const nested = raw.importe ?? raw.monto ?? raw.valor ?? raw.amount ?? raw.value;
+         return BankService.#extractEmissoNumericAmount(nested);
+      }
+      const trimmed = String(raw).trim();
+      if (!trimmed) return null;
+      const direct = Number(trimmed);
+      if (Number.isFinite(direct)) return direct;
+      return BankService.#parseAmount(trimmed);
+   }
+
+   static #extractEmissoRowId(row, isMercadoPago = false) {
+      if (!row || typeof row !== 'object') return null;
+      if (isMercadoPago) {
+         if (row.operacionId != null && String(row.operacionId).trim()) {
+            const base = String(row.operacionId).trim();
+            const suffix = row.devolucionId != null && String(row.devolucionId).trim()
+               ? `:${String(row.devolucionId).trim()}`
+               : '';
+            return `${base}${suffix}`.slice(0, 100);
+         }
+         const pagoId = row.pagoId ?? row.numeroPago ?? row.paymentId ?? row.id;
+         return pagoId != null && String(pagoId).trim() ? String(pagoId).trim().slice(0, 100) : null;
+      }
+      if (row.id != null && String(row.id).trim()) return String(row.id).trim().slice(0, 100);
+      if (row.operacionId != null && String(row.operacionId).trim()) {
+         const base = String(row.operacionId).trim();
+         const suffix = row.devolucionId != null && String(row.devolucionId).trim()
+            ? `:${String(row.devolucionId).trim()}`
+            : '';
+         return `${base}${suffix}`.slice(0, 100);
+      }
+      return null;
+   }
+
    // Sincroniza movimientos de Emisso para una cuenta bancaria especifica
    async syncFromEmisso({ entityId, bankAccountId, periods, fromPeriod, toPeriod, trackManualQuota = false, skipPortalSync = false } = {}) {
       if (!entityId || !bankAccountId) {
@@ -2947,6 +3017,8 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
 
       const connectionId = account.emisso_connection_id;
       const system = account.emisso_system || 'bch_empresas';
+      const sysLower = String(system).toLowerCase().trim();
+      const isMercadoPagoSystem = sysLower === 'mercadopago';
       const emisso = new EmissoService();
 
       await account.update({ sync_status: 'syncing' });
@@ -2955,9 +3027,13 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          // 1. Sincroniza en el portal bancario (omitido cuando proviene del webhook para evitar re-encolar logins)
          if (!skipPortalSync) {
             try {
-               await emisso.syncBankConnection(system, connectionId, ['saldos', 'movimientos']);
+               await emisso.syncBankConnection(
+                  system,
+                  connectionId,
+                  isMercadoPagoSystem ? undefined : ['saldos', 'movimientos']
+               );
             } catch (syncErr) {
-               logWarn('EMISSO_PORTAL_SYNC_WARN', { message: syncErr.message, connectionId });
+               logWarn('EMISSO_PORTAL_SYNC_WARN', { message: syncErr.message, connectionId, system });
                // Continuamos consultando la cache existente si la sincronizacion en vivo falla o ya esta encolada
             }
          }
@@ -2998,9 +3074,45 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
 
          // 3. Obtiene movimientos para cada periodo seleccionado
          const periodResults = await Promise.all(
-            targetPeriods.map(p => emisso.getAllMovements(system, connectionId, p).catch(() => []))
+            targetPeriods.map((p) =>
+               emisso.getAllMovements(system, connectionId, p).catch((movErr) => {
+                  logWarn('EMISSO_GET_MOVEMENTS_WARN', {
+                     entityId,
+                     bankAccountId,
+                     connectionId,
+                     system,
+                     period: p,
+                     message: movErr.message,
+                  });
+                  return [];
+               })
+            )
          );
-         const allRows = periodResults.flat();
+         const movementRows = periodResults.flat();
+
+         // Para Mercado Pago, tambien consultamos pagos aprobados (mercadopago.pagos.consultar),
+         // ya que la pestaña "Movimientos" depende de reportes diferidos de "Dinero en cuenta"
+         // y puede no tener los pagos recientes o aun no haber generado reportes.
+         let paymentRows = [];
+         if (isMercadoPagoSystem) {
+            const { desde, hasta } = BankService.#periodRangeToDates(targetPeriods);
+            paymentRows = await emisso
+               .getAllMercadoPagoPayments(connectionId, { desde, hasta, estado: 'approved' })
+               .catch((payErr) => {
+                  logWarn('EMISSO_MP_GET_PAYMENTS_WARN', {
+                     entityId,
+                     bankAccountId,
+                     connectionId,
+                     desde,
+                     hasta,
+                     message: payErr.message,
+                  });
+                  return [];
+               });
+         }
+
+         // Priorizamos movimientos de cartola primero y luego completamos con pagos que aun no esten en movimientos
+         const allRows = [...movementRows, ...paymentRows];
 
          // Filtra por numero de cuenta si viene informado
          const targetAcc = String(account.account_number).trim();
@@ -3014,11 +3126,8 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          const seenRawIds = new Set();
          const dedupedRows = [];
          for (const row of (filteredRows.length ? filteredRows : allRows)) {
-            const rowId = row?.id
-               ? String(row.id).trim()
-               : (row?.operacionId
-                  ? `${String(row.operacionId).trim()}${row.devolucionId ? `:${String(row.devolucionId).trim()}` : ''}`
-                  : null);
+            const rowIsMp = isMercadoPagoSystem || row?._emissoSource === 'mercadopago_pagos' || Boolean(row?.pagoId);
+            const rowId = BankService.#extractEmissoRowId(row, rowIsMp);
             if (rowId) {
                if (seenRawIds.has(rowId)) continue;
                seenRawIds.add(rowId);
@@ -3042,7 +3151,14 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          await account.update(updates);
 
          logInfo('EMISSO_SYNC_COMPLETED', {
-            entityId, bankAccountId, connectionId, stats, totalRows: allRows.length,
+            entityId,
+            bankAccountId,
+            connectionId,
+            system,
+            stats,
+            totalRows: allRows.length,
+            movementRows: movementRows.length,
+            paymentRows: paymentRows.length,
          });
 
          return {
@@ -3063,7 +3179,11 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
    // Persistencia y fusion inteligente de movimientos Emisso
    static normalizeEmissoMovementFields(m, system = '') {
       const sys = String(system || '').toLowerCase();
-      const isMercadoPago = sys === 'mercadopago' || Boolean(m.operacionId && m.tipoMercadoPago);
+      const isMercadoPagoPago = m?._emissoSource === 'mercadopago_pagos'
+         || (Boolean(m?.pagoId || m?.numeroPago) && !m?.tipoMercadoPago);
+      const isMercadoPago = sys === 'mercadopago'
+         || isMercadoPagoPago
+         || Boolean(m.operacionId && m.tipoMercadoPago);
       const isSantander = !isMercadoPago && (sys.includes('santander') || Boolean(m.observacion && m.descripcionAmpliada) || m.counterpartySource === 'observacion');
       const isBch = !isMercadoPago && (sys.includes('bch') || sys.includes('chile') || Boolean(m.codigoProducto || m.detalleGlosa));
 
@@ -3087,8 +3207,13 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          };
          const rawDesc = String(m.descripcion || m.description || '').trim();
          const tipoKey = String(m.tipo || '').toLowerCase().trim();
-         description = rawDesc || mpTypeLabels[tipoKey] || String(m.tipoMercadoPago || m.tipo || '').trim() || null;
-         branch = String(m.medioPago || m.tipoMedioPago || 'Mercado Pago').trim();
+         const medio = String(m.medioPago || m.tipoMedioPago || m.medio || m.metodoPago || '').trim();
+         if (isMercadoPagoPago) {
+            description = rawDesc || (medio ? `Pago Mercado Pago (${medio})` : 'Pago recibido Mercado Pago');
+         } else {
+            description = rawDesc || mpTypeLabels[tipoKey] || String(m.tipoMercadoPago || m.tipo || '').trim() || null;
+         }
+         branch = medio || 'Mercado Pago';
       } else if (isSantander) {
          // En Banco Santander Empresas:
          // - m.observacion: "0780500158 Transf de MULTISERVICIOS V Y" (glosa con RUT y contraparte)
@@ -3155,7 +3280,10 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
          const matchedIds = new Set();
 
          for (const m of movements) {
+            const isMercadoPagoPago = m?._emissoSource === 'mercadopago_pagos'
+               || (Boolean(m?.pagoId || m?.numeroPago) && !m?.tipoMercadoPago);
             const isMercadoPago = String(system || '').toLowerCase() === 'mercadopago'
+               || isMercadoPagoPago
                || Boolean(m.operacionId && m.tipoMercadoPago);
 
             if (isMercadoPago && m.conflicto === true) {
@@ -3163,15 +3291,41 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
                continue;
             }
 
+            // En pagos de Mercado Pago solo persistimos pagos efectivamente aprobados
+            if (isMercadoPagoPago) {
+               const pagoStatus = String(m.estado || m.status || '').toLowerCase().trim();
+               if (pagoStatus && !['approved', 'aprobado', 'accredited', 'acreditado', 'definitivo'].includes(pagoStatus)) {
+                  skipped++;
+                  continue;
+               }
+            }
+
             // Eje debit/credit de Emisso: 'debit' entra plata (abono/income), 'credit' sale plata (cargo/expense)
             let txType = 'income';
             let amountAbs = 0;
             const typeLower = String(m.type || m.tipo || '').toLowerCase().trim();
 
-            if (isMercadoPago) {
-               const rawMpAmount = m.montoNeto != null ? m.montoNeto : m.montoBruto;
-               const numericAmount = Number(rawMpAmount ?? 0);
-               const rawAmountStr = String(rawMpAmount ?? '').trim();
+            if (isMercadoPagoPago) {
+               const rawMpPagoAmount =
+                  m.netoRecibido ??
+                  m.montoNeto ??
+                  m.montoNetoRecibido ??
+                  m.monto ??
+                  m.montoBruto ??
+                  m.amount;
+               const numericAmount = BankService.#extractEmissoNumericAmount(rawMpPagoAmount) ?? 0;
+               if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+                  skipped++;
+                  continue;
+               }
+               txType = 'income';
+               amountAbs = Math.abs(numericAmount);
+            } else if (isMercadoPago) {
+               const rawMpAmount = m.montoNeto != null ? m.montoNeto : (m.montoBruto != null ? m.montoBruto : m.monto);
+               const numericAmount = BankService.#extractEmissoNumericAmount(rawMpAmount) ?? 0;
+               const rawAmountStr = typeof rawMpAmount === 'object'
+                  ? String(rawMpAmount?.importe ?? rawMpAmount?.monto ?? '').trim()
+                  : String(rawMpAmount ?? '').trim();
                if (numericAmount < 0 || rawAmountStr.startsWith('-')) {
                   txType = 'expense';
                } else if (numericAmount > 0) {
@@ -3185,6 +3339,10 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
                   txType = expenseMpTypes.includes(typeLower) ? 'expense' : 'income';
                }
                amountAbs = Math.abs(numericAmount);
+               if (!Number.isFinite(amountAbs) || amountAbs <= 0) {
+                  skipped++;
+                  continue;
+               }
             } else {
                const idLower = String(m.id || '').toLowerCase();
                const displayStr = String(m.display || '');
@@ -3217,48 +3375,65 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
             if (m.fechaContable) {
                dateOnly = String(m.fechaContable).slice(0, 10);
             }
-            if (!dateOnly && (m.fechaMovimiento || m.fechaOperacion)) {
-               const rawDate = m.fechaMovimiento || m.fechaOperacion;
-               try {
-                  const d = new Date(rawDate);
-                  if (!isNaN(d.getTime())) {
-                     dateOnly = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+            if (!dateOnly && (m.fechaMovimiento || m.fechaOperacion || m.fechaAprobacion || m.fechaCreacion || m.fechaLiberacion)) {
+               const rawDate = String(m.fechaMovimiento || m.fechaOperacion || m.fechaAprobacion || m.fechaCreacion || m.fechaLiberacion).trim();
+               if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) {
+                  dateOnly = rawDate;
+               } else {
+                  try {
+                     const d = new Date(rawDate);
+                     if (!isNaN(d.getTime())) {
+                        dateOnly = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+                     }
+                  } catch {
+                     dateOnly = rawDate.slice(0, 10);
                   }
-               } catch {
-                  dateOnly = String(rawDate).slice(0, 10);
                }
             }
             if (!dateOnly && (m.fecha || m.movementDate || m.date)) {
-               dateOnly = String(m.fecha || m.movementDate || m.date).slice(0, 10);
+               const rawFallbackDate = m.fecha || m.movementDate || m.date;
+               if (String(rawFallbackDate).includes('T')) {
+                  try {
+                     const d = new Date(rawFallbackDate);
+                     if (!isNaN(d.getTime())) {
+                        dateOnly = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+                     }
+                  } catch {
+                     dateOnly = String(rawFallbackDate).slice(0, 10);
+                  }
+               } else {
+                  dateOnly = String(rawFallbackDate).slice(0, 10);
+               }
             }
             if (!dateOnly) {
                dateOnly = new Date().toISOString().slice(0, 10);
             }
 
             const issuedAt = new Date(`${dateOnly}T00:00:00.000Z`);
-            const externalId = m.id
-               ? String(m.id).trim()
-               : (m.operacionId
-                  ? `${String(m.operacionId).trim()}${m.devolucionId ? `:${String(m.devolucionId).trim()}` : ''}`
-                  : null);
-            const status = m.estado || m.status || 'definitivo';
+            const externalId = BankService.#extractEmissoRowId(m, isMercadoPago);
+            const rawStatus = String(m.estado || m.status || '').toLowerCase().trim();
+            const status = isMercadoPagoPago
+               ? 'definitivo'
+               : (rawStatus ? String(m.estado || m.status).trim().slice(0, 30) : 'definitivo');
             const { description, branch } = BankService.normalizeEmissoMovementFields(m, system);
-            const balance = (m.saldoContable != null || m.saldo != null || m.balance != null)
-               ? Number(m.saldoContable ?? m.saldo ?? m.balance)
-               : null;
-            const documentRef = m.idTransaccion ? String(m.idTransaccion)
+            const rawBalance = m.saldoContable ?? m.saldo ?? m.balance;
+            const balance = rawBalance != null ? BankService.#extractEmissoNumericAmount(rawBalance) : null;
+            const rawDocRef = m.pagoId ? String(m.pagoId)
+               : m.numeroPago ? String(m.numeroPago)
+               : m.idTransaccion ? String(m.idTransaccion)
                : m.documento ? String(m.documento)
                : m.numeroTransaccion ? String(m.numeroTransaccion)
                : m.documentRef ? String(m.documentRef)
                : m.referenciaExterna ? String(m.referenciaExterna)
                : m.ordenId ? String(m.ordenId)
                : m.operacionId ? String(m.operacionId)
-               : null;
+               : (isMercadoPagoPago && m.id ? String(m.id) : null);
+            const documentRef = rawDocRef ? rawDocRef.trim().slice(0, 100) : null;
             // branch ya normalizado por #normalizeEmissoMovementFields
 
             const excludeClause = matchedIds.size ? { id: { [Op.notIn]: Array.from(matchedIds) } } : {};
 
-            // 1. Coincidencia directa por external_id bancario
+            // 1. Coincidencia directa por external_id bancario (y en Mercado Pago tambien por document_ref/pagoId para evitar duplicados entre Pagos y Movimientos)
             let existing = null;
             if (externalId) {
                existing = await models.EntityBankTransaction.findOne({
@@ -3271,6 +3446,21 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
                   transaction: t,
                });
             }
+            if (!existing && isMercadoPago && documentRef) {
+               existing = await models.EntityBankTransaction.findOne({
+                  where: {
+                     entity_id: entityId,
+                     entity_bank_account_id: entityBankAccountId,
+                     type: txType,
+                     [Op.or]: [
+                        { document_ref: documentRef },
+                        { external_id: documentRef },
+                     ],
+                     ...excludeClause,
+                  },
+                  transaction: t,
+               });
+            }
 
             // Recolectar fechas candidatas que reporta el banco (operación y contable)
             const candidateDateStrings = new Set();
@@ -3278,6 +3468,8 @@ doc.get?.("operation_type") || doc.getDataValue?.("operation_type") || doc.opera
             if (m.fechaContable) candidateDateStrings.add(String(m.fechaContable).slice(0, 10));
             if (m.fechaMovimiento) candidateDateStrings.add(String(m.fechaMovimiento).slice(0, 10));
             if (m.fechaOperacion) candidateDateStrings.add(String(m.fechaOperacion).slice(0, 10));
+            if (m.fechaAprobacion) candidateDateStrings.add(String(m.fechaAprobacion).slice(0, 10));
+            if (m.fechaCreacion) candidateDateStrings.add(String(m.fechaCreacion).slice(0, 10));
             if (m.fecha || m.movementDate || m.date) candidateDateStrings.add(String(m.fecha || m.movementDate || m.date).slice(0, 10));
             const candidateDates = Array.from(candidateDateStrings).filter(Boolean).map(s => new Date(`${s}T00:00:00.000Z`));
 

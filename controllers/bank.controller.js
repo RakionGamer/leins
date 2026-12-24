@@ -924,7 +924,13 @@ const handleEmissoWebhook = asyncHandler(async (req, res) => {
    if (rawAlcances.length > 0) {
       const hasMovementsScope = rawAlcances.some((alcance) => {
          const lower = String(alcance || '').toLowerCase();
-         return lower.includes('movimiento') || lower.includes('transferencia');
+         return (
+            lower.includes('movimiento') ||
+            lower.includes('transferencia') ||
+            lower.includes('pago') ||
+            lower.includes('retiro') ||
+            lower.includes('egreso')
+         );
       });
       if (!hasMovementsScope) {
          return res.status(200).json({

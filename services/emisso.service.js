@@ -115,6 +115,10 @@ class EmissoService {
 
    // 3. Solicitar sincronizacion en vivo de un banco
    async syncBankConnection(system = 'bch_empresas', connectionId, scopes = ['saldos', 'movimientos']) {
+      const sysLower = String(system || '').toLowerCase().trim();
+      if (sysLower === 'mercadopago') {
+         return this.#executeTool('mercadopago.conexion.sincronizar', {}, connectionId);
+      }
       return this.#executeTool(`${system}.conexion.sincronizar`, { alcances: scopes }, connectionId);
    }
 
@@ -138,6 +142,7 @@ class EmissoService {
    // 6. Obtener todos los movimientos paginados de un periodo
    async getAllMovements(system = 'bch_empresas', connectionId, period = null) {
       const allRows = [];
+      const seenCursors = new Set();
       let cursor = null;
       let page = 0;
       const maxPages = 50;
@@ -147,7 +152,54 @@ class EmissoService {
          const response = await this.getMovements(system, connectionId, period, cursor);
          const rows = response?.movimientos || response?.items || (Array.isArray(response) ? response : []);
          allRows.push(...rows);
-         cursor = response?.cursor || null;
+         const nextCursor = response?.siguienteCursor || response?.cursor || response?.nextCursor || null;
+         if (!nextCursor || seenCursors.has(nextCursor)) {
+            cursor = null;
+         } else {
+            seenCursors.add(nextCursor);
+            cursor = nextCursor;
+         }
+      } while (cursor && page < maxPages);
+
+      return allRows;
+   }
+
+   // 6b. Consultar pagos sincronizados de Mercado Pago (mercadopago.pagos.consultar)
+   async getMercadoPagoPayments(connectionId, { desde = null, hasta = null, estado = 'approved', cursor = null, limite = 50 } = {}) {
+      const input = {};
+      if (desde) input.desde = desde;
+      if (hasta) input.hasta = hasta;
+      if (estado) input.estado = estado;
+      if (cursor) input.cursor = cursor;
+      if (limite != null) input.limite = limite;
+
+      return this.#executeTool('mercadopago.pagos.consultar', input, connectionId);
+   }
+
+   // 6c. Obtener todos los pagos paginados de Mercado Pago en un rango de fechas
+   async getAllMercadoPagoPayments(connectionId, { desde = null, hasta = null, estado = 'approved', limite = 50 } = {}) {
+      const allRows = [];
+      const seenCursors = new Set();
+      let cursor = null;
+      let page = 0;
+      const maxPages = 50;
+
+      do {
+         page++;
+         const response = await this.getMercadoPagoPayments(connectionId, { desde, hasta, estado, cursor, limite });
+         const rows = response?.pagos || response?.items || response?.movimientos || (Array.isArray(response) ? response : []);
+         for (const row of rows) {
+            if (row && typeof row === 'object') {
+               allRows.push({ ...row, _emissoSource: 'mercadopago_pagos' });
+            }
+         }
+         const nextCursor = response?.siguienteCursor || response?.cursor || response?.nextCursor || null;
+         if (!nextCursor || seenCursors.has(nextCursor)) {
+            cursor = null;
+         } else {
+            seenCursors.add(nextCursor);
+            cursor = nextCursor;
+         }
       } while (cursor && page < maxPages);
 
       return allRows;

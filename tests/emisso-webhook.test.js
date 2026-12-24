@@ -378,4 +378,127 @@ test('Emisso webhook routing, signature verification, and sync behavior', async 
          { url: 'https://connect.emisso.ai/api/v1/syncs/sjb_1', method: 'GET', body: null },
       ]);
    });
+
+   await t.test('Mercado Pago webhook accepts pagos scope and sync merges movimientos + pagos without duplicates', async () => {
+      process.env.EMISSO_WEBHOOK_SECRET = primary.secret;
+
+      // 1. Webhook acepta alcance "pagos" de Mercado Pago
+      const mpWebhookSyncCalls = [];
+      BankService.prototype.syncFromEmisso = async function (args) {
+         mpWebhookSyncCalls.push(args);
+         return { ok: true, saved: 2, updated: 0, skipped: 0 };
+      };
+      models.EntityBankAccount.findAll = async (opts) => {
+         if (opts?.where?.emisso_connection_id === 'conn_mp_1') {
+            return [{ id: 23, entity_id: 29, emisso_connection_id: 'conn_mp_1' }];
+         }
+         return [];
+      };
+
+      const mpOut = await postSigned('whev_mp_pagos_ok', {
+         type: 'sync.succeeded',
+         data: {
+            connection: { id: 'conn_mp_1', connector: 'mercadopago' },
+            alcances: ['pagos'],
+            periodo: '2026-12',
+         },
+      });
+      assert.equal(mpOut.status, 200);
+      assert.equal(mpOut.json.status, 'queued');
+      await new Promise((r) => setTimeout(r, 30));
+      assert.equal(mpWebhookSyncCalls.length, 1);
+
+      // 2. EmissoService.syncBankConnection para mercadopago envia input: {} y getAllMercadoPagoPayments pagina con siguienteCursor
+      const mpFetchCalls = [];
+      global.fetch = async (url, init) => {
+         const parsedBody = init.body ? JSON.parse(init.body) : null;
+         mpFetchCalls.push({ url, method: init.method, body: parsedBody });
+         if (url.includes('mercadopago.conexion.sincronizar')) {
+            return { ok: true, status: 200, text: async () => JSON.stringify({ data: { estado: 'encolado' } }) };
+         }
+         if (url.includes('mercadopago.pagos.consultar')) {
+            if (!parsedBody?.input?.cursor) {
+               return {
+                  ok: true,
+                  status: 200,
+                  text: async () => JSON.stringify({
+                     data: {
+                        pagos: [{ pagoId: '197136316578', descripcion: 'concept cca', medioPago: 'tef', estado: 'approved', monto: 25000, netoRecibido: 25000, fechaAprobacion: '2026-12-23T21:23:00.000Z' }],
+                        siguienteCursor: 'cur_page_2',
+                     },
+                  }),
+               };
+            }
+            return {
+               ok: true,
+               status: 200,
+               text: async () => JSON.stringify({
+                  data: {
+                     pagos: [{ pagoId: '195954990423', descripcion: '43', medioPago: 'tef', estado: 'approved', monto: 150000, netoRecibido: 150000, fechaAprobacion: '2026-12-23T18:53:00.000Z' }],
+                     siguienteCursor: null,
+                  },
+               }),
+            };
+         }
+         return { ok: true, status: 200, text: async () => JSON.stringify({ data: { movimientos: [] } }) };
+      };
+
+      const emisso = new EmissoService('connect_sk_test', 'https://connect.emisso.ai/api/v1');
+      await emisso.syncBankConnection('mercadopago', 'conn_mp_1');
+      const mpPayments = await emisso.getAllMercadoPagoPayments('conn_mp_1', { desde: '2026-12-01', hasta: '2026-12-31' });
+      assert.equal(mpPayments.length, 2);
+      assert.equal(mpPayments[0]._emissoSource, 'mercadopago_pagos');
+      assert.deepEqual(mpFetchCalls[0].body, { input: {} });
+      assert.equal(mpFetchCalls[1].body.input.desde, '2026-12-01');
+      assert.equal(mpFetchCalls[1].body.input.hasta, '2026-12-31');
+      assert.equal(mpFetchCalls[1].body.input.estado, 'approved');
+      assert.equal(mpFetchCalls[2].body.input.cursor, 'cur_page_2');
+
+      // 3. BankService.syncFromEmisso para mercadopago fusiona movimientos y pagos deduplicando por operacionId/pagoId
+      BankService.prototype.syncFromEmisso = origSyncFromEmisso;
+      EmissoService.prototype.syncBankConnection = origSyncBankConnection;
+      EmissoService.prototype.getAllMovements = origGetAllMovements;
+
+      const persistedBatches = [];
+      BankService.prototype.persistEmissoMovements = async (rows, opts) => {
+         persistedBatches.push({ rows, opts });
+         return { saved: rows.length, updated: 0, skipped: 0 };
+      };
+      const fakeMpAccount = {
+         id: 23,
+         entity_id: 29,
+         emisso_connection_id: 'conn_mp_1',
+         emisso_system: 'mercadopago',
+         account_number: 'conn_mp_1',
+         update: async () => fakeMpAccount,
+      };
+      models.EntityBankAccount.findOne = async () => fakeMpAccount;
+
+      const origGetAllMpPayments = EmissoService.prototype.getAllMercadoPagoPayments;
+      EmissoService.prototype.getAllMovements = async () => [
+         { operacionId: '197136316578', tipoMercadoPago: 'payment', tipo: 'operacion_aprobada', montoNeto: 25000, descripcion: 'concept cca' },
+      ];
+      EmissoService.prototype.getAllMercadoPagoPayments = async () => [
+         { pagoId: '197136316578', descripcion: 'concept cca', medioPago: 'tef', estado: 'approved', netoRecibido: 25000, _emissoSource: 'mercadopago_pagos' },
+         { pagoId: '195954990423', descripcion: '43', medioPago: 'tef', estado: 'approved', netoRecibido: 150000, _emissoSource: 'mercadopago_pagos' },
+      ];
+
+      try {
+         const svc = new BankService();
+         const syncRes = await svc.syncFromEmisso({
+            entityId: 29,
+            bankAccountId: 23,
+            periods: ['2026-12'],
+            trackManualQuota: false,
+            skipPortalSync: true,
+         });
+         assert.equal(syncRes.ok, true);
+         assert.equal(persistedBatches.length, 1);
+         assert.equal(persistedBatches[0].rows.length, 2);
+         assert.equal(persistedBatches[0].rows[0].operacionId, '197136316578');
+         assert.equal(persistedBatches[0].rows[1].pagoId, '195954990423');
+      } finally {
+         EmissoService.prototype.getAllMercadoPagoPayments = origGetAllMpPayments;
+      }
+   });
 });
