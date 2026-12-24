@@ -201,35 +201,11 @@ module.exports = {
       },
 
       // -----------------------------------------------------------------------
-      // 9. barrido diario boletas
-      // ejecucion: todos los dias a las 05:30 am (15 min despues de facturas)
-      // objetivo: traer boletas del mes actual
-      // -----------------------------------------------------------------------
-      {
-         name: "sii-boletas-daily",
-         script: "scripts/sii-boletas-consult.js",
-         // sin args: detecta automaticamente el mes actual
-         exec_mode: "fork",
-         instances: 1,
-         watch: false,
-         autorestart: false,
-         time: true,
-         cron_restart: "30 5 * * *",
-         max_memory_restart: "1G",
-         out_file: "logs/sii-boletas-daily.log",
-         error_file: "logs/sii-boletas-daily-err.log",
-         merge_logs: true,
-         env: {
-            NODE_ENV: "production",
-            TZ: "America/Santiago",
-            SII_DOWNLOAD_DIR: "/tmp/leins-sii-downloads"
-         }
-      },
-
-      // -----------------------------------------------------------------------
-      // 10. barrido diario boletas de honorarios
-      // ejecucion: todos los dias a las 05:45 am (15 min despues de boletas)
+      // 9. barrido diario boletas de honorarios
+      // ejecucion: todos los dias a las 05:45 am
       // objetivo: traer boletas de honorarios emitidas y recibidas del mes actual
+      // (nota: se retiro sii-boletas-daily porque el SII solo permite 1 descarga
+      //  diferida diaria de boletas 39/41 por RUT/mes y consumia el cupo antes del dia)
       // -----------------------------------------------------------------------
       {
          name: "sii-honorarios-daily",
